@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>21. Neumorphism Soft Tactile — AI-Pick</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --bg: #e4e9f2;
+    --ink: #2c3548;
+    --muted: #6c7a96;
+    --accent: #4c6ef5;
+    --mint: #12b886;
+    --sh-out: 9px 9px 18px #c3cad8, -9px -9px 18px #ffffff;
+    --sh-sm: 5px 5px 10px #c3cad8, -5px -5px 10px #ffffff;
+    --sh-in: inset 5px 5px 10px #c3cad8, inset -5px -5px 10px #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Pretendard', sans-serif; background: var(--bg); color: var(--ink); padding: 24px 24px 64px; min-height: 100vh; }
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  .neu { background: var(--bg); border-radius: 24px; box-shadow: var(--sh-out); }
+  .neu-in { background: var(--bg); border-radius: 16px; box-shadow: var(--sh-in); }
+  .neu-btn {
+    border: none; background: var(--bg); color: var(--ink); border-radius: 14px;
+    padding: 10px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+    box-shadow: var(--sh-sm); transition: .15s;
+  }
+  .neu-btn:active, .neu-btn.active { box-shadow: var(--sh-in); color: var(--accent); }
+  .neu-btn.accent { color: var(--accent); }
+  .neu-btn.mint { color: var(--mint); }
+
+  header {
+    padding: 16px 24px; margin-bottom: 26px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .brand { font-size: 20px; font-weight: 900; display: flex; align-items: center; gap: 10px; }
+  .dial {
+    width: 38px; height: 38px; border-radius: 50%; box-shadow: var(--sh-sm);
+    display: grid; place-items: center; color: var(--accent); font-weight: 900;
+  }
+
+  .hero {
+    padding: 28px 32px; margin-bottom: 26px;
+    display: flex; justify-content: space-between; align-items: center; gap: 22px; flex-wrap: wrap;
+  }
+  .hero h1 { font-size: 28px; font-weight: 900; margin: 6px 0; }
+  .search-neu { padding: 12px 18px; width: 340px; max-width: 100%; }
+  .search-neu input { border: none; background: transparent; outline: none; width: 100%; font-size: 13.5px; color: var(--ink); }
+
+  .cats { display: flex; gap: 10px; margin-bottom: 24px; flex-wrap: wrap; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+  .card { padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  .code-well { padding: 14px; font-family: ui-monospace, monospace; font-size: 12px; color: #475569; white-space: pre-wrap; max-height: 92px; overflow: hidden; margin: 12px 0; }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--ink); color: #fff; padding: 11px 22px; border-radius: 99px;
+    font-size: 13px; font-weight: 700; opacity: 0; transition: .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="neu">
+      <div class="brand"><div class="dial">P</div> AI-Pick Soft</div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;" id="nav">
+        <button class="neu-btn active" onclick="setTab('board', this)">게시판</button>
+        <button class="neu-btn" onclick="setTab('rank', this)">랭킹</button>
+        <button class="neu-btn" onclick="setTab('guide', this)">초보 가이드</button>
+        <button class="neu-btn" onclick="setTab('admin', this)">관리자</button>
+      </div>
+      <button class="neu-btn mint" onclick="toast('⚡ 프롬프트 대리 실행 신청 접수 완료!')">⚡ 대리 실행 신청</button>
+    </header>
+
+    <section class="hero neu">
+      <div>
+        <span style="font-size:11.5px;font-weight:800;color:var(--accent);letter-spacing:0.08em;">STYLE 21 · NEUMORPHISM SOFT UI</span>
+        <h1>부드러운 촉감의 프롬프트 스튜디오</h1>
+        <p style="font-size:14px;color:var(--muted);">음각과 양각의 절제된 입체감으로 검증된 프롬프트와 실행 결과물을 편안하게 탐색하세요.</p>
+      </div>
+      <div class="neu-in search-neu"><input id="q" placeholder="프롬프트, 모델, 태그 검색..." /></div>
+    </section>
+
+    <div class="cats" id="cats"></div>
+    <main class="grid" id="grid"></main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    let cat = 'all', tab = 'board';
+    function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2100); }
+    function setTab(t, btn) { tab = t; document.querySelectorAll('#nav button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); render(); }
+    function render() {
+      document.getElementById('cats').innerHTML = D.categories.map(c => `<button class="neu-btn ${cat===c.id&&tab==='board'?'active':''}" onclick="cat='${c.id}';tab='board';render()">${c.label} (${c.count})</button>`).join('');
+      const g = document.getElementById('grid');
+      if (tab === 'guide') {
+        g.innerHTML = D.guides.map(x => `<div class="neu card"><div><strong style="color:var(--accent);font-size:12px;">STEP ${x.step}</strong><h3 style="margin:6px 0;">${x.title}</h3><p style="font-size:13px;color:var(--muted);">${x.desc}</p></div><div class="neu-in code-well">${x.example}</div></div>`).join('');
+        return;
+      }
+      if (tab === 'admin') {
+        g.innerHTML = `<div class="neu card"><h3>⚡ 대리 실행 요청 (${D.admin.stats.pendingProxy})</h3>${D.admin.proxyRequests.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:13px;"><span><strong>${r.promptTitle}</strong> (${r.requester})</span><button class="neu-btn mint" style="padding:6px 12px;" onclick="toast('${r.id} 회신 완료')">회신</button></div>`).join('')}</div>
+        <div class="neu card"><h3>🚨 신고 게시물 (${D.admin.stats.pendingReports})</h3>${D.admin.reports.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;font-size:13px;"><span><strong>${r.targetTitle}</strong> [${r.reason}]</span><button class="neu-btn" style="padding:6px 12px;color:#e03131;" onclick="toast('${r.id} 블라인드 처리')">블라인드</button></div>`).join('')}</div>`;
+        return;
+      }
+      const q = document.getElementById('q').value.toLowerCase();
+      let list = D.prompts.filter(p => (cat==='all'||p.category===cat) && (!q||(p.title+p.promptText).toLowerCase().includes(q)));
+      if (tab === 'rank') list.sort((a,b)=>b.rating-a.rating);
+      g.innerHTML = list.map((p,i) => `
+        <article class="neu card">
+          <div>
+            <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:var(--accent);margin-bottom:8px;">
+              <span>${tab==='rank'?'#'+(i+1)+' · ':''}${p.category} · ${p.model}</span>
+              <span style="color:#e67700;">★ ${p.rating}</span>
+            </div>
+            <h3 style="font-size:17.5px;line-height:1.4;">${p.title}</h3>
+            <div class="neu-in code-well">${p.promptText}</div>
+            ${p.outputVisual
+              ? `<div style="height:92px;border-radius:16px;padding:12px;margin-bottom:14px;background:${p.outputVisual.gradient};color:${p.outputType==='media'?'#fff':'#2c3548'};display:flex;flex-direction:column;justify-content:space-between;">
+                   <small style="font-weight:800;">${p.outputVisual.label}</small><strong>${p.outputVisual.caption}</strong>
+                 </div>`
+              : `<div class="neu-in code-well" style="color:${p.hasOutput?'#0ca678':'#d9480f'};">${p.outputContent}</div>`}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12px;color:var(--muted);">${p.author} · 🔖 ${p.bookmarks}</span>
+            <div style="display:flex;gap:8px;">
+              <button class="neu-btn" style="padding:7px 12px;font-size:12px;" onclick="navigator.clipboard?.writeText(D.prompts.find(x=>x.id===${p.id}).promptText);toast('프롬프트 복사 완료')">복사</button>
+              <button class="neu-btn ${p.hasOutput?'accent':'mint'}" style="padding:7px 12px;font-size:12px;" onclick="toast('${p.hasOutput?'보관함 저장 완료':'대리 실행 신청 접수!'}')">${p.hasOutput?'즐겨찾기':'⚡ 대리실행'}</button>
+            </div>
+          </div>
+        </article>`).join('');
+    }
+    document.getElementById('q').addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>

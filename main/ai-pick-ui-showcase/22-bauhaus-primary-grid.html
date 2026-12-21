@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>22. Bauhaus Geometric Modernism — AI-Pick</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --cream: #f4f1ea;
+    --ink: #111111;
+    --red: #d62828;
+    --blue: #003f88;
+    --yellow: #f7b801;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Pretendard', Helvetica, sans-serif; background: var(--cream); color: var(--ink); }
+
+  .frame { max-width: 1340px; margin: 0 auto; border-left: 4px solid var(--ink); border-right: 4px solid var(--ink); min-height: 100vh; }
+
+  /* Bauhaus Poster Header */
+  header {
+    display: grid; grid-template-columns: 110px 1fr 220px; border-bottom: 4px solid var(--ink);
+  }
+  @media (max-width: 820px) { header { grid-template-columns: 1fr; } }
+  .geo-cell {
+    background: var(--red); border-right: 4px solid var(--ink);
+    display: grid; place-items: center; padding: 16px;
+  }
+  .circle-mark { width: 58px; height: 58px; border-radius: 50%; background: var(--yellow); border: 4px solid var(--ink); }
+  .head-mid { padding: 20px 28px; border-right: 4px solid var(--ink); background: #fff; }
+  .head-mid h1 { font-size: 38px; font-weight: 900; letter-spacing: -0.04em; line-height: 1; }
+  .head-nav { display: flex; gap: 16px; margin-top: 12px; flex-wrap: wrap; }
+  .head-nav button {
+    background: none; border: none; font-size: 13px; font-weight: 900; text-transform: uppercase;
+    cursor: pointer; padding: 3px 0; border-bottom: 3px solid transparent;
+  }
+  .head-nav button.active { border-color: var(--red); color: var(--red); }
+  .head-right { background: var(--blue); color: #fff; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+
+  .bh-btn {
+    border: 3px solid var(--ink); background: #fff; color: var(--ink);
+    padding: 8px 14px; font-size: 12px; font-weight: 900; cursor: pointer; text-transform: uppercase;
+  }
+  .bh-btn:hover { background: var(--ink); color: #fff; }
+  .bh-btn.yellow { background: var(--yellow); }
+  .bh-btn.red { background: var(--red); color: #fff; }
+  .bh-btn.blue { background: var(--blue); color: #fff; }
+
+  .filter-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 4px solid var(--ink); background: var(--yellow); padding: 12px 24px; flex-wrap: wrap; gap: 10px;
+  }
+  .bh-grid { display: grid; grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 860px) { .bh-grid { grid-template-columns: 1fr; } }
+  .bh-card {
+    background: #fff; border-right: 4px solid var(--ink); border-bottom: 4px solid var(--ink);
+    padding: 24px; display: flex; flex-direction: column; justify-content: space-between; position: relative;
+  }
+  .bh-card:nth-child(2n) { border-right: none; }
+  .shape-strip { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; font-size: 12px; font-weight: 900; }
+  .dot-r { width: 14px; height: 14px; border-radius: 50%; background: var(--red); display: inline-block; }
+  .sq-b { width: 14px; height: 14px; background: var(--blue); display: inline-block; }
+  .tri-y { width: 0; height: 0; border-left: 8px solid transparent; border-right: 8px solid transparent; border-bottom: 14px solid var(--yellow); display: inline-block; }
+
+  .bh-code {
+    background: var(--cream); border-left: 5px solid var(--blue); padding: 12px;
+    font-family: ui-monospace, monospace; font-size: 12px; white-space: pre-wrap; max-height: 98px; overflow: hidden; margin: 12px 0;
+  }
+  .bh-out {
+    border: 2px solid var(--ink); padding: 12px; font-size: 12.5px; margin-bottom: 14px; white-space: pre-wrap;
+  }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: var(--yellow);
+    border: 3px solid var(--yellow); padding: 10px 18px; font-weight: 900; font-size: 12.5px;
+    opacity: 0; transition: .15s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="frame">
+    <header>
+      <div class="geo-cell"><div class="circle-mark"></div></div>
+      <div class="head-mid">
+        <div style="font-size:11px;font-weight:900;letter-spacing:0.14em;color:var(--blue);margin-bottom:4px;">STYLE 22 · BAUHAUS GEOMETRIC MODERNISM</div>
+        <h1>AI-PICK 1926 / 2026</h1>
+        <div class="head-nav" id="nav">
+          <button class="active" onclick="setTab('board', this)">01. ARCHIVE</button>
+          <button onclick="setTab('rank', this)">02. RANKING</button>
+          <button onclick="setTab('guide', this)">03. FORM GUIDE</button>
+          <button onclick="setTab('admin', this)">04. BACK-OFFICE</button>
+        </div>
+      </div>
+      <div class="head-right">
+        <div style="font-size:11.5px;font-weight:700;">FORM FOLLOWS OUTPUT<br/>검증된 프롬프트 플랫폼</div>
+        <button class="bh-btn yellow" onclick="toast('⚡ 대리 실행 요청이 접수되었습니다!')">⚡ 대리실행 신청</button>
+      </div>
+    </header>
+
+    <div class="filter-bar">
+      <div id="cats" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
+      <input id="q" placeholder="SEARCH..." style="border:3px solid #111;padding:6px 12px;font-weight:800;font-size:12.5px;width:220px;outline:none;" />
+    </div>
+
+    <main class="bh-grid" id="grid"></main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    let cat = 'all', tab = 'board';
+    function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2100); }
+    function setTab(t, btn) { tab = t; document.querySelectorAll('#nav button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); render(); }
+    function render() {
+      document.getElementById('cats').innerHTML = D.categories.map(c => `<button class="bh-btn ${cat===c.id&&tab==='board'?'red':''}" onclick="cat='${c.id}';tab='board';render()">${c.label}</button>`).join('');
+      const g = document.getElementById('grid');
+      if (tab === 'guide') {
+        g.innerHTML = D.guides.map(x => `<div class="bh-card"><div><div class="shape-strip"><span class="dot-r"></span>GUIDE ${x.step}</div><h3>${x.title}</h3><p style="font-size:13.5px;margin:8px 0;">${x.desc}</p></div><div class="bh-code">${x.example}</div></div>`).join('');
+        return;
+      }
+      if (tab === 'admin') {
+        g.innerHTML = `<div class="bh-card"><div class="shape-strip"><span class="sq-b"></span>PROXY EXECUTION (${D.admin.stats.pendingProxy})</div>${D.admin.proxyRequests.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:2px solid #111;font-size:13px;"><span><strong>${r.promptTitle}</strong> (${r.requester})</span><button class="bh-btn blue" onclick="toast('${r.id} 회신 완료')">DELIVER</button></div>`).join('')}</div>
+        <div class="bh-card"><div class="shape-strip"><span class="dot-r"></span>REPORTS (${D.admin.stats.pendingReports})</div>${D.admin.reports.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:2px solid #111;font-size:13px;"><span><strong>${r.targetTitle}</strong> [${r.reason}]</span><button class="bh-btn red" onclick="toast('${r.id} 블라인드')">BLIND</button></div>`).join('')}</div>`;
+        return;
+      }
+      const q = document.getElementById('q').value.toLowerCase();
+      let list = D.prompts.filter(p => (cat==='all'||p.category===cat) && (!q||(p.title+p.promptText).toLowerCase().includes(q)));
+      if (tab === 'rank') list.sort((a,b)=>b.rating-a.rating);
+      g.innerHTML = list.map((p,i) => `
+        <article class="bh-card">
+          <div>
+            <div class="shape-strip">
+              <span class="${i%3===0?'dot-r':i%3===1?'sq-b':'tri-y'}"></span>
+              <span>${tab==='rank'?'#'+(i+1)+' · ':''}${p.category} · ${p.model}</span>
+              <span style="margin-left:auto;">★ ${p.rating}</span>
+            </div>
+            <h3 style="font-size:20px;font-weight:900;line-height:1.35;">${p.title}</h3>
+            <div class="bh-code">${p.promptText}</div>
+            ${p.outputVisual
+              ? `<div class="bh-out" style="background:${p.outputVisual.gradient};color:${p.outputType==='media'?'#fff':'#111'};"><strong>${p.outputVisual.label}</strong><br/>${p.outputVisual.caption}</div>`
+              : `<div class="bh-out" style="background:${p.hasOutput?'#fff':'#fff3cd'};">${p.outputContent}</div>`}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <strong style="font-size:12.5px;">${p.author} · 🔖 ${p.bookmarks}</strong>
+            <div style="display:flex;gap:6px;">
+              <button class="bh-btn" onclick="navigator.clipboard?.writeText(D.prompts.find(x=>x.id===${p.id}).promptText);toast('복사 완료')">COPY</button>
+              <button class="bh-btn ${p.hasOutput?'blue':'yellow'}" onclick="toast('${p.hasOutput?'보관함 저장':'대리실행 접수'}')">${p.hasOutput?'PICK':'⚡ PROXY'}</button>
+            </div>
+          </div>
+        </article>`).join('');
+    }
+    document.getElementById('q').addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>

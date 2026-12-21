@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>04. Neo-Brutalism Pop — AI-Pick</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --bg: #fff8e7;
+    --ink: #111111;
+    --yellow: #ffde59;
+    --blue: #4f86ff;
+    --pink: #ff6b9d;
+    --lime: #7bf1a8;
+    --orange: #ff914d;
+    --shadow: 5px 5px 0 #111111;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', sans-serif;
+    background: var(--bg); color: var(--ink);
+    background-image: radial-gradient(#11111122 1.2px, transparent 1.2px);
+    background-size: 22px 22px;
+  }
+  header {
+    background: var(--yellow); border-bottom: 3px solid var(--ink);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .h-inner {
+    max-width: 1320px; margin: 0 auto; padding: 14px 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .brand {
+    font-size: 24px; font-weight: 900; background: #fff; border: 3px solid var(--ink);
+    padding: 4px 14px; box-shadow: 4px 4px 0 var(--ink); transform: rotate(-1.5deg);
+  }
+  .nav { display: flex; gap: 8px; flex-wrap: wrap; }
+  .nb-btn {
+    background: #fff; border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink);
+    padding: 8px 14px; font-weight: 800; font-size: 13.5px; cursor: pointer;
+    transition: transform .1s, box-shadow .1s;
+  }
+  .nb-btn:hover { transform: translate(-2px,-2px); box-shadow: 6px 6px 0 var(--ink); }
+  .nb-btn:active { transform: translate(2px,2px); box-shadow: 2px 2px 0 var(--ink); }
+  .nb-btn.active { background: var(--ink); color: var(--yellow); }
+  .nb-btn.pink { background: var(--pink); }
+  .nb-btn.lime { background: var(--lime); }
+  .nb-btn.blue { background: var(--blue); color: #fff; }
+
+  .wrap { max-width: 1320px; margin: 28px auto 60px; padding: 0 24px; }
+
+  .hero-banner {
+    background: var(--blue); color: #fff; border: 3px solid var(--ink);
+    box-shadow: 8px 8px 0 var(--ink); padding: 28px 30px; margin-bottom: 26px;
+    display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+  }
+  .sticker {
+    display: inline-block; background: var(--lime); color: var(--ink);
+    border: 2.5px solid var(--ink); font-weight: 900; font-size: 12px; padding: 4px 10px;
+    transform: rotate(-2deg); margin-bottom: 10px;
+  }
+  .hero-banner h1 { font-size: 34px; font-weight: 900; line-height: 1.2; margin-bottom: 8px; }
+  .hero-banner p { font-size: 15px; font-weight: 600; opacity: 0.95; }
+  .hero-box {
+    background: var(--yellow); color: var(--ink); border: 3px solid var(--ink);
+    box-shadow: 5px 5px 0 var(--ink); padding: 16px 20px; min-width: 280px;
+  }
+
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    margin-bottom: 22px; flex-wrap: wrap;
+  }
+  .cats { display: flex; gap: 8px; flex-wrap: wrap; }
+  .search {
+    border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); background: #fff;
+    padding: 9px 14px; font-size: 14px; font-weight: 700; width: 280px; outline: none;
+  }
+
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+  .card {
+    background: #fff; border: 3px solid var(--ink); box-shadow: var(--shadow);
+    padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+  .tag {
+    border: 2px solid var(--ink); padding: 3px 9px; font-size: 11.5px; font-weight: 900;
+    background: var(--yellow);
+  }
+  .tag.ok { background: var(--lime); }
+  .tag.wait { background: var(--orange); }
+  .card h3 { font-size: 19px; font-weight: 900; line-height: 1.35; margin-bottom: 12px; }
+  .code-blk {
+    background: #111; color: #7bf1a8; border: 2.5px solid var(--ink);
+    padding: 12px; font-family: ui-monospace, monospace; font-size: 12px;
+    white-space: pre-wrap; max-height: 105px; overflow: hidden; margin-bottom: 12px;
+  }
+  .out-blk {
+    background: #fef9c3; border: 2.5px solid var(--ink); padding: 12px;
+    font-size: 12.5px; font-weight: 600; margin-bottom: 14px; white-space: pre-wrap;
+  }
+  .card-foot {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    border-top: 2.5px solid var(--ink); padding-top: 12px; flex-wrap: wrap;
+  }
+
+  .marquee-bar {
+    margin-top: 28px; background: var(--pink); border: 3px solid var(--ink);
+    box-shadow: var(--shadow); padding: 14px 20px; font-weight: 900; font-size: 14px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; background: var(--lime); color: var(--ink);
+    border: 3px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); padding: 12px 18px;
+    font-weight: 900; font-size: 13.5px; opacity: 0; transition: .15s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="h-inner">
+      <div class="brand">AI-PICK! ⚡</div>
+      <div class="nav" id="navBtns">
+        <button class="nb-btn active" onclick="setTab('board', this)">게시판</button>
+        <button class="nb-btn" onclick="setTab('rank', this)">🏆 TOP 랭킹</button>
+        <button class="nb-btn" onclick="setTab('guide', this)">📚 초보 가이드</button>
+        <button class="nb-btn" onclick="setTab('admin', this)">🛡️ 관리자</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="nb-btn lime" onclick="toast('대리 실행 신청 접수 완료! 관리자가 곧 실행합니다 ⚡')">⚡ 대리실행</button>
+        <button class="nb-btn pink" onclick="toast('새 프롬프트 + 결과물 등록창 오픈!')">+ 프롬프트 올리기</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-banner">
+      <div>
+        <div class="sticker">STYLE 04 · NEO-BRUTALISM POP</div>
+        <h1>검증된 프롬프트만 골라(PICK) 쓰자!</h1>
+        <p>프롬프트 + 실제 실행 결과물 동시 공개 · 별점 랭킹 · 결과물 없으면 관리자 대리 실행까지 한 방에!</p>
+      </div>
+      <div class="hero-box">
+        <div style="font-size:12px;font-weight:900;margin-bottom:6px;">🔥 12월 이벤트 진행 중</div>
+        <div style="font-size:15px;font-weight:800;margin-bottom:10px;">베스트 프롬프트 어워즈 상금 300만원!</div>
+        <button class="nb-btn blue" style="width:100%;" onclick="toast('12월 프롬프트 어워즈 참가 신청 완료!')">지금 참가하기 →</button>
+      </div>
+    </section>
+
+    <div class="toolbar">
+      <div class="cats" id="catRow"></div>
+      <input class="search" id="searchBox" placeholder="🔍 프롬프트 검색..." />
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="marquee-bar">
+      <span>📢 공지: 프롬프트 대리 실행 평균 처리시간 2시간 단축! · 신고 필터링 24시간 운영 중</span>
+      <button class="nb-btn" onclick="toast('마이페이지 보관함: 즐겨찾기 4건 · 팔로우 3명')">내 보관함 열기</button>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    let cat = 'all', tab = 'board', saved = new Set([102]);
+    const colors = ['#fff', '#f0fdf4', '#eff6ff', '#fdf2f8'];
+
+    function toast(m) {
+      const t = document.getElementById('toast');
+      t.textContent = m; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+    function setTab(t, btn) {
+      tab = t;
+      document.querySelectorAll('#navBtns button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+    function render() {
+      document.getElementById('catRow').innerHTML = D.categories.map(c => `
+        <button class="nb-btn ${cat===c.id?'active':''}" onclick="cat='${c.id}';tab='board';render()">${c.label} (${c.count})</button>
+      `).join('');
+
+      const g = document.getElementById('grid');
+      if (tab === 'guide') {
+        g.innerHTML = D.guides.map((x,i) => `
+          <div class="card" style="background:${colors[i%4]}">
+            <div>
+              <span class="tag">STEP ${x.step}</span>
+              <h3 style="margin-top:10px;">${x.title}</h3>
+              <p style="font-size:14px;font-weight:600;margin-bottom:12px;">${x.desc}</p>
+            </div>
+            <div class="out-blk" style="margin:0;">💡 ${x.example}</div>
+          </div>`).join('');
+        return;
+      }
+      if (tab === 'admin') {
+        g.innerHTML = `
+          <div class="card" style="background:#fef9c3;">
+            <h3>⚡ 관리자 대리 실행 대기열 (${D.admin.stats.pendingProxy}건)</h3>
+            ${D.admin.proxyRequests.map(r => `
+              <div style="border-top:2px solid #111;padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div><strong>${r.id}</strong> ${r.promptTitle}<br/><small>${r.model} · 신청자 ${r.requester}</small></div>
+                <button class="nb-btn lime" onclick="toast('${r.id} 결과물 업로드 완료!')">회신</button>
+              </div>`).join('')}
+          </div>
+          <div class="card" style="background:#ffe4e6;">
+            <h3>🚨 신고 게시물 처리 (${D.admin.stats.pendingReports}건)</h3>
+            ${D.admin.reports.map(r => `
+              <div style="border-top:2px solid #111;padding:10px 0;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                <div><strong>${r.id}</strong> ${r.targetTitle}<br/><small>사유: ${r.reason} (${r.status})</small></div>
+                <button class="nb-btn pink" onclick="toast('${r.id} 블라인드 조치 완료!')">블라인드</button>
+              </div>`).join('')}
+          </div>`;
+        return;
+      }
+
+      const q = document.getElementById('searchBox').value.toLowerCase();
+      let list = D.prompts.filter(p => (cat==='all'||p.category===cat) && (!q||(p.title+p.promptText+p.model).toLowerCase().includes(q)));
+      if (tab === 'rank') list.sort((a,b)=>b.rating-a.rating);
+
+      g.innerHTML = list.map((p, idx) => `
+        <article class="card">
+          <div>
+            <div class="card-head">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                ${tab==='rank'?`<span class="tag" style="background:var(--pink);">#${idx+1}</span>`:''}
+                <span class="tag">${p.category}</span>
+                <span class="tag" style="background:#e0e7ff;">${p.model}</span>
+                <span class="tag ${p.hasOutput?'ok':'wait'}">${p.hasOutput?'✓ 결과물 OK':'⚡ 대리실행 가능'}</span>
+              </div>
+              <strong style="font-size:15px;">★ ${p.rating}</strong>
+            </div>
+            <h3>${p.title}</h3>
+            <div class="code-blk">${p.promptText}</div>
+            ${p.outputVisual
+              ? `<div class="out-blk" style="background:${p.outputVisual.gradient};color:${p.outputType==='media'?'#fff':'#111'};"><strong>${p.outputVisual.label}</strong><br/>${p.outputVisual.caption}</div>`
+              : `<div class="out-blk">${p.outputContent}</div>`}
+          </div>
+          <div class="card-foot">
+            <span style="font-weight:800;font-size:13px;">@${p.author} · 🔖 ${p.bookmarks}</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="nb-btn" style="padding:5px 10px;font-size:12px;" onclick="navigator.clipboard?.writeText(D.prompts.find(x=>x.id===${p.id}).promptText);toast('프롬프트 복사 완료!')">복사</button>
+              <button class="nb-btn ${saved.has(p.id)?'lime':''}" style="padding:5px 10px;font-size:12px;" onclick="saved.has(${p.id})?saved.delete(${p.id}):saved.add(${p.id});render();toast('보관함 업데이트!')">${saved.has(p.id)?'★ 저장됨':'☆ 즐겨찾기'}</button>
+              ${!p.hasOutput?`<button class="nb-btn pink" style="padding:5px 10px;font-size:12px;" onclick="toast('${p.title.slice(0,14)}... 대리실행 접수!')">⚡ 대리실행</button>`:''}
+            </div>
+          </div>
+        </article>`).join('');
+    }
+    document.getElementById('searchBox').addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>

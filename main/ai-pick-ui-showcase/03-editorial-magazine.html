@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>03. Editorial Magazine — AI-Pick</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --paper: #f7f4ee;
+    --paper-card: #fcfbf8;
+    --ink: #1a1917;
+    --muted: #6c665d;
+    --rule: #dcd5c9;
+    --accent: #c84b31;
+    --olive: #3d5a45;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--paper); color: var(--ink);
+    font-family: 'Pretendard', sans-serif; line-height: 1.6;
+  }
+  .serif { font-family: 'Noto Serif KR', Georgia, serif; }
+
+  /* Masthead */
+  .top-strip {
+    border-bottom: 1px solid var(--rule); padding: 8px 32px;
+    display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted);
+    letter-spacing: 0.06em; text-transform: uppercase;
+  }
+  .masthead {
+    max-width: 1240px; margin: 0 auto; padding: 28px 32px 20px;
+    border-bottom: 2px solid var(--ink);
+    display: flex; align-items: flex-end; justify-content: space-between; flex-wrap: wrap; gap: 16px;
+  }
+  .masthead-title { font-size: 46px; font-weight: 900; letter-spacing: -0.04em; line-height: 1; }
+  .masthead-sub { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .ed-nav { display: flex; gap: 22px; flex-wrap: wrap; }
+  .ed-nav button {
+    background: none; border: none; font-size: 13.5px; font-weight: 600; color: var(--muted);
+    cursor: pointer; padding-bottom: 4px; border-bottom: 2px solid transparent;
+  }
+  .ed-nav button.active, .ed-nav button:hover { color: var(--ink); border-color: var(--accent); }
+
+  /* Featured Hero Issue */
+  .wrap { max-width: 1240px; margin: 0 auto; padding: 32px; }
+  .cover-story {
+    display: grid; grid-template-columns: 1.35fr 1fr; gap: 36px;
+    padding-bottom: 34px; border-bottom: 1px solid var(--rule); margin-bottom: 34px;
+  }
+  @media (max-width: 900px) { .cover-story { grid-template-columns: 1fr; } }
+  .kicker {
+    color: var(--accent); font-size: 11.5px; font-weight: 800; letter-spacing: 0.14em;
+    text-transform: uppercase; margin-bottom: 10px;
+  }
+  .cover-story h1 { font-size: 36px; line-height: 1.3; margin-bottom: 14px; font-weight: 900; }
+  .cover-lead { font-size: 15.5px; color: var(--muted); margin-bottom: 20px; }
+  .quote-box {
+    border-left: 3px solid var(--accent); padding: 12px 18px; background: var(--paper-card);
+    font-size: 13px; color: #3d3933; white-space: pre-wrap; margin-bottom: 18px;
+  }
+  .cover-visual {
+    border: 1px solid var(--rule); background: var(--paper-card); padding: 24px;
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .art-frame {
+    height: 210px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between;
+    margin-bottom: 16px; border: 1px solid rgba(0,0,0,0.08);
+  }
+
+  /* Category Filter Line */
+  .filter-bar {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 16px; border-bottom: 1px solid var(--rule); margin-bottom: 28px; flex-wrap: wrap; gap: 12px;
+  }
+  .filter-links { display: flex; gap: 16px; flex-wrap: wrap; }
+  .filter-links button {
+    background: none; border: none; font-size: 14px; color: var(--muted); cursor: pointer; font-weight: 500;
+  }
+  .filter-links button.active { color: var(--ink); font-weight: 800; text-decoration: underline; text-underline-offset: 6px; }
+  .ed-btn {
+    border: 1px solid var(--ink); background: transparent; color: var(--ink);
+    padding: 8px 16px; font-size: 12.5px; font-weight: 700; cursor: pointer; letter-spacing: 0.03em;
+  }
+  .ed-btn:hover { background: var(--ink); color: var(--paper); }
+  .ed-btn.accent { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  /* Magazine 3-column Body */
+  .mag-layout { display: grid; grid-template-columns: 2.1fr 1fr; gap: 40px; }
+  @media (max-width: 960px) { .mag-layout { grid-template-columns: 1fr; } }
+  .article-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px 24px; }
+  @media (max-width: 680px) { .article-grid { grid-template-columns: 1fr; } }
+  .article-card {
+    padding-bottom: 24px; border-bottom: 1px solid var(--rule);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .article-meta {
+    display: flex; justify-content: space-between; font-size: 11.5px; color: var(--muted);
+    letter-spacing: 0.04em; margin-bottom: 8px;
+  }
+  .article-card h3 { font-size: 19px; line-height: 1.4; margin-bottom: 10px; font-weight: 700; }
+  .excerpt {
+    font-size: 13px; color: #4c4740; background: var(--paper-card); border: 1px solid var(--rule);
+    padding: 12px; margin-bottom: 12px; max-height: 92px; overflow: hidden; white-space: pre-wrap;
+  }
+  .output-note {
+    font-size: 12.5px; color: var(--olive); border-left: 2px solid var(--olive);
+    padding-left: 10px; margin-bottom: 14px;
+  }
+  .output-note.pending { color: var(--accent); border-color: var(--accent); }
+  .card-foot { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+  .mini-link { background: none; border: none; color: var(--ink); font-weight: 700; font-size: 12px; cursor: pointer; text-decoration: underline; }
+
+  /* Right Index Column */
+  .side-col { border-left: 1px solid var(--rule); padding-left: 28px; }
+  @media (max-width: 960px) { .side-col { border-left: none; padding-left: 0; } }
+  .col-heading {
+    font-size: 12px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase;
+    padding-bottom: 10px; border-bottom: 2px solid var(--ink); margin-bottom: 16px;
+  }
+  .num-rank {
+    display: grid; grid-template-columns: 36px 1fr; gap: 10px; padding: 12px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .big-num { font-size: 24px; font-weight: 900; color: var(--accent); line-height: 1; }
+  .guide-box {
+    margin-top: 28px; background: var(--paper-card); border: 1px solid var(--rule); padding: 20px;
+  }
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; background: var(--ink); color: var(--paper);
+    padding: 12px 20px; font-size: 13px; opacity: 0; transition: .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="top-strip">
+    <span>ISSUE NO. 12 · DECEMBER 2026</span>
+    <span>STYLE 03 · EDITORIAL MAGAZINE CURATION</span>
+    <span>AI-PICK CURATED PROMPT ARCHIVE</span>
+  </div>
+  <header class="masthead">
+    <div>
+      <div class="masthead-title serif">AI-Pick Journal</div>
+      <div class="masthead-sub">나에게 딱 맞는 검증된 프롬프트를 고르다 — 실행 결과물 아카이브 & 크리에이터 매거진</div>
+    </div>
+    <nav class="ed-nav" id="edNav">
+      <button class="active" onclick="setView('archive', this)">프롬프트 아카이브</button>
+      <button onclick="setView('guide', this)">작성 가이드</button>
+      <button onclick="setView('notice', this)">공지 · 이벤트</button>
+      <button onclick="setView('admin', this)">편집국(관리자)</button>
+    </nav>
+  </header>
+
+  <main class="wrap">
+    <section class="cover-story">
+      <div>
+        <div class="kicker">EDITOR'S FEATURED PICK · ★ 4.95</div>
+        <h1 class="serif">“결과물을 먼저 보고 고르는 프롬프트,<br/>AI 활용의 시행착오를 끝내다”</h1>
+        <p class="cover-lead">박서연 크리에이터의 스튜디오 매크로 코스메틱 조명 프롬프트. 실제 Midjourney v6.1 4:5 렌더링 결과물과 함께 1,540명의 에디터가 보관함에 담았습니다.</p>
+        <div class="quote-box">Commercial luxury skincare glass serum bottle resting on wet travertine stone, morning caustic light reflections through crystal water ripples, Hasselblad X2D 100C, 90mm macro lens --ar 4:5 --v 6.1</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="ed-btn accent" onclick="toast('피처드 프롬프트가 클립보드에 복사되었습니다.')">프롬프트 복사하기</button>
+          <button class="ed-btn" onclick="toast('마이페이지 보관함에 스크랩되었습니다.')">보관함 스크랩 (1,540)</button>
+          <button class="ed-btn" onclick="toast('대리 실행 신청 페이지로 이동합니다.')">⚡ 대리 실행 신청</button>
+        </div>
+      </div>
+      <div class="cover-visual">
+        <div class="art-frame" style="background:linear-gradient(135deg,#d8f3dc 0%,#f8edeb 45%,#fae1dd 75%,#cdeac0 100%);">
+          <span style="font-size:11px;font-weight:800;letter-spacing:0.12em;">VERIFIED OUTPUT · 4:5</span>
+          <div>
+            <div class="serif" style="font-size:20px;font-weight:700;">Glass Serum Macro Study</div>
+            <div style="font-size:12px;color:#3d5a45;">자연 채광 커스틱 반사 · 트래버틴 질감 98% 일치</div>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);">
+          <span>Creator: <strong style="color:var(--ink);">박서연 (@sy_visual)</strong></span>
+          <span>별점 ★ 4.95 (512명 평가)</span>
+        </div>
+      </div>
+    </section>
+
+    <div class="filter-bar">
+      <div class="filter-links" id="catLinks"></div>
+      <button class="ed-btn" onclick="toast('새 프롬프트 기고 에디터를 열었습니다.')">+ 프롬프트 기고하기</button>
+    </div>
+
+    <div class="mag-layout">
+      <section id="mainArea"></section>
+      <aside class="side-col">
+        <div class="col-heading">TOP RANKING · 별점 순위</div>
+        <div id="rankCol"></div>
+        <div class="guide-box">
+          <div class="kicker" style="margin-bottom:6px;">PROXY EXECUTION</div>
+          <h4 class="serif" style="font-size:17px;margin-bottom:8px;">직접 실행이 어려우신가요?</h4>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">결과물이 등록되지 않은 프롬프트는 관리자에게 대리 실행을 신청하고 결과물을 회신받을 수 있습니다.</p>
+          <button class="ed-btn accent" style="width:100%;" onclick="toast('대리 실행 요청이 편집국(관리자)에 접수되었습니다.')">대리 실행 신청서 작성</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    let curCat = 'all', curView = 'archive';
+
+    function toast(m) {
+      const t = document.getElementById('toast');
+      t.textContent = m; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+    function setView(v, btn) {
+      curView = v;
+      document.querySelectorAll('#edNav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+    function render() {
+      document.getElementById('catLinks').innerHTML = D.categories.map(c => `
+        <button class="${curCat===c.id?'active':''}" onclick="curCat='${c.id}';curView='archive';render()">${c.label} (${c.count})</button>
+      `).join('');
+
+      const area = document.getElementById('mainArea');
+      if (curView === 'guide') {
+        area.innerHTML = `<div class="article-grid">${D.guides.map(g => `
+          <article class="article-card">
+            <div>
+              <div class="kicker">GUIDE CHAPTER ${g.step}</div>
+              <h3 class="serif">${g.title}</h3>
+              <p style="font-size:13.5px;color:var(--muted);margin-bottom:12px;">${g.desc}</p>
+            </div>
+            <div class="excerpt">${g.example}</div>
+          </article>`).join('')}</div>`;
+      } else if (curView === 'notice') {
+        area.innerHTML = D.notices.map(n => `
+          <div style="padding:18px 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:16px;">
+            <div><span class="kicker" style="margin-right:10px;">${n.type}</span><strong class="serif" style="font-size:17px;">${n.title}</strong></div>
+            <span style="font-size:12.5px;color:var(--muted);white-space:nowrap;">${n.date}</span>
+          </div>`).join('');
+      } else if (curView === 'admin') {
+        area.innerHTML = `
+          <div class="col-heading">편집국(관리자) · 대리 실행 요청 및 신고 검토</div>
+          ${D.admin.proxyRequests.map(r => `
+            <div style="padding:14px 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;">
+              <div><strong>${r.id}</strong> · ${r.promptTitle} <small style="color:var(--muted);">(${r.model} / 신청: ${r.requester})</small></div>
+              <button class="ed-btn" onclick="toast('${r.id} 결과물 회신 완료')">결과물 등록</button>
+            </div>`).join('')}
+          <div class="col-heading" style="margin-top:28px;">신고 게시물 조치</div>
+          ${D.admin.reports.map(r => `
+            <div style="padding:14px 0;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;align-items:center;">
+              <div><strong>${r.id}</strong> · ${r.targetTitle} <span style="color:var(--accent);">[${r.reason}]</span></div>
+              <button class="ed-btn" onclick="toast('${r.id} 블라인드 처리됨')">블라인드</button>
+            </div>`).join('')}`;
+      } else {
+        const list = D.prompts.filter(p => curCat === 'all' || p.category === curCat);
+        area.innerHTML = `<div class="article-grid">${list.map(p => `
+          <article class="article-card">
+            <div>
+              <div class="article-meta"><span>${p.category} · ${p.model}</span><span>★ ${p.rating} (${p.ratingCount})</span></div>
+              <h3 class="serif">${p.title}</h3>
+              <div class="excerpt">${p.promptText}</div>
+              <div class="output-note ${p.hasOutput?'':'pending'}">
+                ${p.hasOutput ? '✓ 결과물 수록: ' + p.outputTitle : '⚡ 결과물 미등록 — 대리 실행 신청 가능'}
+              </div>
+            </div>
+            <div class="card-foot">
+              <span>by ${p.author} · ${p.createdAt}</span>
+              <div style="display:flex;gap:10px;">
+                <button class="mini-link" onclick="navigator.clipboard?.writeText(D.prompts.find(x=>x.id===${p.id}).promptText);toast('프롬프트 복사됨')">복사</button>
+                <button class="mini-link" onclick="toast('${p.hasOutput?'보관함에 저장됨':'대리 실행 신청 접수됨'}')">${p.hasOutput?'스크랩':'대리실행'}</button>
+              </div>
+            </div>
+          </article>`).join('')}</div>`;
+      }
+
+      const top = [...D.prompts].sort((a,b)=>b.rating-a.rating).slice(0,5);
+      document.getElementById('rankCol').innerHTML = top.map((p,i) => `
+        <div class="num-rank">
+          <div class="big-num serif">0${i+1}</div>
+          <div>
+            <div style="font-size:14px;font-weight:700;line-height:1.35;margin-bottom:3px;">${p.title}</div>
+            <div style="font-size:12px;color:var(--muted);">★ ${p.rating} · ${p.author} · 즐겨찾기 ${p.bookmarks}</div>
+          </div>
+        </div>`).join('');
+    }
+    render();
+  </script>
+</body>
+</html>

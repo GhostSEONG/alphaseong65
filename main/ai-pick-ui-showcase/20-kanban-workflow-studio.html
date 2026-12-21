@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>20. Kanban Pipeline Studio — AI-Pick</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --bg: #f1f5f9;
+    --col: #e2e8f0;
+    --card: #ffffff;
+    --ink: #0f172a;
+    --muted: #64748b;
+    --blue: #2563eb;
+    --emerald: #059669;
+    --amber: #d97706;
+    --rose: #e11d48;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', sans-serif; background: var(--bg); color: var(--ink);
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  header {
+    background: #fff; border-bottom: 1px solid #cbd5e1; padding: 12px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .brand { font-size: 18px; font-weight: 900; display: flex; align-items: center; gap: 8px; }
+  .pill-bar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+  .k-btn {
+    border: 1px solid #cbd5e1; background: #fff; color: var(--ink);
+    padding: 7px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .k-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .k-btn.blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  /* 4-Column Kanban Board mirroring PPT Slide 5 Flows */
+  .board {
+    flex: 1; padding: 18px 22px 40px;
+    display: grid; grid-template-columns: repeat(4, minmax(270px, 1fr)); gap: 16px;
+    overflow-x: auto; align-items: start;
+  }
+  .column {
+    background: #e9eef5; border-radius: 16px; padding: 12px;
+    border: 1px solid #d5dee9; display: flex; flex-direction: column; gap: 10px;
+  }
+  .col-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 4px 6px 8px; font-size: 13px; font-weight: 800;
+  }
+  .col-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 6px; }
+  .count { background: #fff; padding: 2px 8px; border-radius: 99px; font-size: 11.5px; color: var(--muted); }
+
+  .k-card {
+    background: var(--card); border: 1px solid #dde4ee; border-radius: 12px;
+    padding: 14px; box-shadow: 0 2px 6px rgba(15,23,42,0.04);
+    transition: transform .15s, box-shadow .15s;
+  }
+  .k-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(15,23,42,0.08); }
+  .tags { display: flex; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+  .tag { font-size: 10.5px; font-weight: 800; padding: 2px 8px; border-radius: 6px; background: #eff6ff; color: var(--blue); }
+  .tag.em { background: #ecfdf5; color: var(--emerald); }
+  .tag.am { background: #fffbeb; color: var(--amber); }
+  .tag.ro { background: #fff1f2; color: var(--rose); }
+  .k-card h4 { font-size: 14px; font-weight: 700; line-height: 1.4; margin-bottom: 8px; }
+  .k-code {
+    background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px;
+    font-family: ui-monospace, monospace; font-size: 11px; color: #475569;
+    white-space: pre-wrap; max-height: 68px; overflow: hidden; margin-bottom: 10px;
+  }
+  .k-foot { display: flex; justify-content: space-between; align-items: center; font-size: 11.5px; color: var(--muted); }
+  .mini-act {
+    border: 1px solid #cbd5e1; background: #f8fafc; border-radius: 6px; padding: 4px 8px;
+    font-size: 11px; font-weight: 700; cursor: pointer;
+  }
+  .mini-act:hover { background: var(--blue); color: #fff; border-color: var(--blue); }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--ink); color: #fff;
+    padding: 10px 18px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+    opacity: 0; transition: .15s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="brand">📋 AI-Pick Workflow Studio <span style="font-size:11.5px;font-weight:700;color:var(--blue);background:#eff6ff;padding:3px 9px;border-radius:99px;">STYLE 20 · KANBAN PIPELINE</span></div>
+    <div class="pill-bar" id="catBar"></div>
+    <div class="pill-bar">
+      <button class="k-btn" onclick="toast('초보자 프롬프트 가이드 체크리스트 4단계 열림!')">📘 가이드</button>
+      <button class="k-btn blue" onclick="toast('새 프롬프트 카드가 파이프라인에 추가되었습니다!')">+ 카드 추가</button>
+    </div>
+  </header>
+
+  <main class="board" id="board"></main>
+  <div class="toast" id="toast"></div>
+
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    let cat = 'all';
+    // Track interactive status moves
+    let movedToVerified = new Set();
+    let handledReports = new Set();
+
+    function toast(m) {
+      const t = document.getElementById('toast');
+      t.textContent = m; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+
+    function moveVerified(id) {
+      movedToVerified.add(id);
+      toast('⚡ 관리자 대리 실행 완료 → [검증 완료] 컬럼으로 이동되었습니다!');
+      render();
+    }
+
+    function resolveReport(id) {
+      handledReports.add(id);
+      toast(`🚨 ${id} 신고 게시물 블라인드 조치 완료!`);
+      render();
+    }
+
+    function render() {
+      document.getElementById('catBar').innerHTML = D.categories.map(c => `
+        <button class="k-btn ${cat===c.id?'active':''}" onclick="cat='${c.id}';render()">${c.label}</button>
+      `).join('');
+
+      const filtered = D.prompts.filter(p => cat==='all' || p.category===cat);
+      const topRank = [...filtered].filter(p => p.rating >= 4.85).sort((a,b)=>b.rating-a.rating);
+      const verified = filtered.filter(p => (p.hasOutput || movedToVerified.has(p.id)) && p.rating < 4.85);
+      const proxyWait = filtered.filter(p => !p.hasOutput && !movedToVerified.has(p.id));
+
+      document.getElementById('board').innerHTML = `
+        <!-- Col 1: FLOW 01 Top Ranked -->
+        <section class="column">
+          <div class="col-head">
+            <span><span class="col-dot" style="background:var(--blue)"></span>🏆 FLOW 01 · 인기 TOP 랭킹</span>
+            <span class="count">${topRank.length}</span>
+          </div>
+          ${topRank.map((p,i) => cardHtml(p, 'TOP #'+(i+1), 'em')).join('')}
+        </section>
+
+        <!-- Col 2: Verified Prompts with Outputs -->
+        <section class="column">
+          <div class="col-head">
+            <span><span class="col-dot" style="background:var(--emerald)"></span>✓ 결과물 검증 완료</span>
+            <span class="count">${verified.length}</span>
+          </div>
+          ${verified.map(p => cardHtml(p, 'OUTPUT OK', 'em')).join('') || '<div class="k-card" style="font-size:12px;color:var(--muted);">해당 카테고리 항목이 없습니다.</div>'}
+        </section>
+
+        <!-- Col 3: FLOW 02 Proxy Execution Queue -->
+        <section class="column">
+          <div class="col-head">
+            <span><span class="col-dot" style="background:var(--amber)"></span>⚡ FLOW 02 · 대리 실행 대기</span>
+            <span class="count">${proxyWait.length + D.admin.proxyRequests.length}</span>
+          </div>
+          ${proxyWait.map(p => `
+            <div class="k-card">
+              <div class="tags"><span class="tag">${p.category}</span><span class="tag am">결과물 미등록</span></div>
+              <h4>${p.title}</h4>
+              <div class="k-code">${p.promptText}</div>
+              <div class="k-foot">
+                <span>${p.model}</span>
+                <button class="mini-act" onclick="moveVerified(${p.id})">⚡ 대리실행 완료 →</button>
+              </div>
+            </div>`).join('')}
+          ${D.admin.proxyRequests.map(r => `
+            <div class="k-card" style="border-left:3px solid var(--amber);">
+              <div class="tags"><span class="tag am">${r.id}</span><span class="tag">${r.model}</span></div>
+              <h4>${r.promptTitle}</h4>
+              <div class="k-foot">
+                <span>신청: ${r.requester} (${r.status})</span>
+                <button class="mini-act" onclick="toast('${r.id} 결과물 회신 완료!')">회신</button>
+              </div>
+            </div>`).join('')}
+        </section>
+
+        <!-- Col 4: FLOW 03 Admin Moderation & Notices -->
+        <section class="column">
+          <div class="col-head">
+            <span><span class="col-dot" style="background:var(--rose)"></span>🛡️ FLOW 03 · 신고 · 공지 관리</span>
+            <span class="count">${D.admin.reports.length}</span>
+          </div>
+          ${D.admin.reports.map(r => `
+            <div class="k-card" style="opacity:${handledReports.has(r.id)?0.5:1};border-left:3px solid var(--rose);">
+              <div class="tags"><span class="tag ro">${r.reason}</span><span class="tag">${r.id}</span></div>
+              <h4>${r.targetTitle}</h4>
+              <div class="k-foot">
+                <span>신고: ${r.reporter}</span>
+                <button class="mini-act" onclick="resolveReport('${r.id}')">${handledReports.has(r.id)?'처리됨 ✓':'블라인드'}</button>
+              </div>
+            </div>`).join('')}
+          <div class="k-card" style="background:#f8fafc;">
+            <div class="tags"><span class="tag">공지 · 이벤트</span></div>
+            ${D.notices.slice(0,2).map(n => `<div style="font-size:12px;padding:4px 0;">• ${n.title}</div>`).join('')}
+          </div>
+        </section>`;
+    }
+
+    function cardHtml(p, badge, cls) {
+      return `
+        <div class="k-card">
+          <div class="tags"><span class="tag">${p.category}</span><span class="tag ${cls}">${badge}</span><span class="tag" style="background:#f1f5f9;color:#334155;">${p.model}</span></div>
+          <h4>${p.title}</h4>
+          <div class="k-code">${p.promptText}</div>
+          <div class="k-foot">
+            <span>★ ${p.rating} · ${p.author}</span>
+            <div style="display:flex;gap:4px;">
+              <button class="mini-act" onclick="navigator.clipboard?.writeText(D.prompts.find(x=>x.id===${p.id}).promptText);toast('프롬프트 복사 완료')">복사</button>
+              <button class="mini-act" onclick="toast('보관함에 저장됨')">🔖 ${p.bookmarks}</button>
+            </div>
+          </div>
+        </div>`;
+    }
+    render();
+  </script>
+</body>
+</html>

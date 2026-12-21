@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>02. Dark Cyber Futuristic — AI-Pick</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --bg: #05070d;
+    --surface: rgba(17, 24, 39, 0.72);
+    --surface-solid: #0f1626;
+    --border: rgba(56, 189, 248, 0.18);
+    --text: #f1f5f9;
+    --muted: #94a3b8;
+    --cyan: #22d3ee;
+    --violet: #a855f7;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    background-image:
+      radial-gradient(circle at 12% 10%, rgba(168, 85, 247, 0.18), transparent 36%),
+      radial-gradient(circle at 86% 18%, rgba(34, 211, 238, 0.15), transparent 38%),
+      linear-gradient(rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+    min-height: 100vh;
+  }
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: rgba(5, 7, 13, 0.8); backdrop-filter: blur(16px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-wrap {
+    max-width: 1360px; margin: 0 auto; padding: 0 24px; height: 68px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  }
+  .logo {
+    display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px;
+    letter-spacing: 0.02em;
+  }
+  .logo-orb {
+    width: 30px; height: 30px; border-radius: 50%;
+    background: conic-gradient(from 45deg, var(--cyan), var(--violet), var(--emerald), var(--cyan));
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.55);
+  }
+  .nav-links { display: flex; gap: 8px; }
+  .nav-links button {
+    background: transparent; border: 1px solid transparent; color: var(--muted);
+    padding: 7px 14px; border-radius: 99px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: .2s;
+  }
+  .nav-links button:hover, .nav-links button.active {
+    color: var(--cyan); border-color: rgba(34,211,238,0.4);
+    background: rgba(34,211,238,0.08);
+    box-shadow: 0 0 14px rgba(34,211,238,0.15);
+  }
+  .glow-btn {
+    border: none; cursor: pointer; font-weight: 700; font-size: 13px;
+    padding: 9px 16px; border-radius: 10px; color: #05070d;
+    background: linear-gradient(135deg, var(--cyan), #60a5fa);
+    box-shadow: 0 0 20px rgba(34, 211, 238, 0.35);
+  }
+  .ghost-btn {
+    border: 1px solid rgba(168,85,247,0.45); background: rgba(168,85,247,0.12);
+    color: #e9d5ff; padding: 8px 14px; border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+
+  /* Hero */
+  .hero {
+    max-width: 1360px; margin: 28px auto 22px; padding: 0 24px;
+    display: grid; grid-template-columns: 1.4fr 1fr; gap: 20px; align-items: stretch;
+  }
+  @media (max-width: 960px) { .hero { grid-template-columns: 1fr; } }
+  .hero-main {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+    padding: 30px; position: relative; overflow: hidden;
+  }
+  .hero-main::after {
+    content: ""; position: absolute; top: -60px; right: -60px; width: 220px; height: 220px;
+    background: radial-gradient(circle, rgba(34,211,238,0.25), transparent 70%); pointer-events: none;
+  }
+  .chip {
+    display: inline-flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 700;
+    color: var(--cyan); border: 1px solid rgba(34,211,238,0.35); background: rgba(34,211,238,0.08);
+    padding: 4px 11px; border-radius: 99px; letter-spacing: 0.08em; margin-bottom: 14px;
+  }
+  .hero-main h1 {
+    font-size: 32px; font-weight: 800; line-height: 1.25; margin-bottom: 10px;
+    background: linear-gradient(90deg, #fff 0%, #bae6fd 55%, #e9d5ff 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hero-main p { color: var(--muted); font-size: 14.5px; margin-bottom: 20px; }
+  .search-bar {
+    display: flex; gap: 10px; background: rgba(2,6,23,0.8);
+    border: 1px solid rgba(56,189,248,0.3); border-radius: 12px; padding: 8px 12px;
+  }
+  .search-bar input {
+    flex: 1; background: transparent; border: none; outline: none; color: #fff; font-size: 14px;
+  }
+
+  .hero-telemetry {
+    background: var(--surface); border: 1px solid rgba(168,85,247,0.3); border-radius: 20px;
+    padding: 22px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .tele-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+  .tele-card {
+    background: rgba(2,6,23,0.65); border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px; padding: 12px;
+  }
+  .tele-card small { color: var(--muted); font-size: 11px; display: block; }
+  .tele-card strong { font-size: 20px; color: var(--cyan); font-family: ui-monospace, monospace; }
+
+  /* Workspace */
+  .workspace {
+    max-width: 1360px; margin: 0 auto 60px; padding: 0 24px;
+  }
+  .cat-strip {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    margin-bottom: 18px; flex-wrap: wrap;
+  }
+  .cat-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+  .cat-tab {
+    background: rgba(15,23,42,0.8); border: 1px solid rgba(255,255,255,0.1);
+    color: var(--muted); padding: 8px 16px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    cursor: pointer; transition: .15s;
+  }
+  .cat-tab.active {
+    background: rgba(34,211,238,0.15); border-color: var(--cyan); color: #fff;
+    box-shadow: 0 0 15px rgba(34,211,238,0.2);
+  }
+
+  /* Split Inspector + Grid */
+  .grid-2 { display: grid; grid-template-columns: 1fr 440px; gap: 20px; align-items: start; }
+  @media (max-width: 1100px) { .grid-2 { grid-template-columns: 1fr; } }
+
+  .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .cards { grid-template-columns: 1fr; } }
+  .cyber-card {
+    background: var(--surface); border: 1px solid rgba(255,255,255,0.09); border-radius: 16px;
+    padding: 18px; cursor: pointer; transition: .2s; position: relative;
+  }
+  .cyber-card:hover, .cyber-card.selected {
+    border-color: var(--cyan); transform: translateY(-2px);
+    box-shadow: 0 0 24px rgba(34,211,238,0.16);
+  }
+  .meta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; font-size: 11.5px; }
+  .tag-neon {
+    padding: 3px 8px; border-radius: 6px; font-weight: 700;
+    background: rgba(168,85,247,0.18); color: #d8b4fe; border: 1px solid rgba(168,85,247,0.35);
+  }
+  .status-dot { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; }
+  .status-dot.ok { color: var(--emerald); }
+  .status-dot.wait { color: var(--amber); }
+  .cyber-card h3 { font-size: 15.5px; font-weight: 700; margin-bottom: 10px; line-height: 1.4; }
+  .snippet {
+    background: rgba(2,6,23,0.75); border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 10px; padding: 10px; font-family: ui-monospace, monospace; font-size: 11.5px;
+    color: #94a3b8; height: 66px; overflow: hidden; margin-bottom: 12px;
+  }
+  .card-stats { display: flex; justify-content: space-between; align-items: center; font-size: 12px; color: var(--muted); }
+
+  /* Right Live Inspector */
+  .inspector {
+    position: sticky; top: 84px;
+    background: rgba(10, 15, 30, 0.92); border: 1px solid rgba(34,211,238,0.35);
+    border-radius: 20px; padding: 22px; box-shadow: 0 0 36px rgba(34,211,238,0.1);
+  }
+  .ins-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .ins-code {
+    background: #020617; border: 1px solid rgba(56,189,248,0.2); border-radius: 12px;
+    padding: 14px; font-family: ui-monospace, monospace; font-size: 12px; color: #bae6fd;
+    white-space: pre-wrap; max-height: 170px; overflow-y: auto; margin-bottom: 14px;
+  }
+  .ins-output {
+    background: #07101f; border: 1px solid rgba(52,211,153,0.3); border-radius: 12px;
+    padding: 14px; font-size: 12.5px; color: #d1fae5; white-space: pre-wrap; margin-bottom: 16px;
+  }
+  .ins-visual {
+    height: 130px; border-radius: 12px; padding: 14px; display: flex; flex-direction: column;
+    justify-content: space-between; margin-bottom: 16px; color: #fff;
+  }
+  .ins-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .ins-btn {
+    border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05);
+    color: #fff; padding: 10px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer;
+  }
+  .ins-btn:hover { border-color: var(--cyan); color: var(--cyan); }
+  .ins-btn.primary { background: linear-gradient(135deg, var(--violet), #6366f1); border: none; }
+
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(16px);
+    background: rgba(34,211,238,0.15); border: 1px solid var(--cyan); color: #fff;
+    backdrop-filter: blur(12px); padding: 10px 20px; border-radius: 99px; font-size: 13px; font-weight: 600;
+    opacity: 0; transition: .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+  <header>
+    <div class="nav-wrap">
+      <div class="logo"><div class="logo-orb"></div><span>AI-PICK <small style="font-size:11px;color:var(--cyan);font-weight:600;">LAB</small></span></div>
+      <div class="nav-links" id="modeLinks">
+        <button class="active" onclick="switchMode('explore', this)">프롬프트 매트릭스</button>
+        <button onclick="switchMode('ranking', this)">TOP 랭킹</button>
+        <button onclick="switchMode('guide', this)">가이드</button>
+        <button onclick="switchMode('admin', this)">관리자 콘솔</button>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="ghost-btn" onclick="toast('대리 실행 신청 큐에 연결되었습니다 (평균 42분)')">⚡ 대리 실행 신청</button>
+        <button class="glow-btn" onclick="toast('새 프롬프트 + 결과물 업로드 패널 준비 완료')">+ SUBMIT PROMPT</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-main">
+      <div class="chip">STYLE 02 · DARK CYBER FUTURISTIC</div>
+      <h1>검증된 AI 프롬프트, 실시간 결과물 인스펙터</h1>
+      <p>카드를 선택하면 우측 라이브 인스펙터에서 프롬프트 원문과 AI 실행 아웃풋을 동시에 검증하고 원클릭 복사·대리실행할 수 있습니다.</p>
+      <div class="search-bar">
+        <input id="qInput" placeholder="> Search prompts, models (GPT-4o, Midjourney, Flux, Sora)..." />
+        <button class="glow-btn" style="padding:7px 14px;" onclick="render()">SCAN</button>
+      </div>
+    </div>
+    <div class="hero-telemetry">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <span style="font-size:12px;font-weight:700;color:#d8b4fe;">LIVE PLATFORM TELEMETRY</span>
+        <span style="font-size:11px;color:var(--emerald);">● SYSTEM ONLINE</span>
+      </div>
+      <div class="tele-grid">
+        <div class="tele-card"><small>VERIFIED PROMPTS</small><strong>12,480</strong></div>
+        <div class="tele-card"><small>PROXY EXEC QUEUE</small><strong style="color:var(--amber)">14 REQ</strong></div>
+        <div class="tele-card"><small>AVG RATING</small><strong style="color:var(--emerald)">4.87 ★</strong></div>
+        <div class="tele-card"><small>REPORT FILTER</small><strong style="color:#f472b6">99.4%</strong></div>
+      </div>
+      <div style="font-size:12px;color:var(--muted);">📢 [12월 챌린지] 베스트 프롬프트 어워즈 상금 300만원 진행 중</div>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <div class="cat-strip">
+      <div class="cat-tabs" id="catTabs"></div>
+      <span style="font-size:12px;color:var(--muted);">카드를 클릭해 우측 인스펙터에서 결과물을 확인하세요</span>
+    </div>
+
+    <div id="mainContent" class="grid-2">
+      <div class="cards" id="cardGrid"></div>
+      <aside class="inspector" id="inspector"></aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    let curCat = 'all', selectedId = 101, mode = 'explore';
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2300);
+    }
+
+    function renderCats() {
+      document.getElementById('catTabs').innerHTML = D.categories.map(c => `
+        <button class="cat-tab ${curCat===c.id?'active':''}" onclick="curCat='${c.id}';render()">${c.label} (${c.count})</button>
+      `).join('');
+    }
+
+    function switchMode(m, btn) {
+      mode = m;
+      document.querySelectorAll('#modeLinks button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+
+    function render() {
+      renderCats();
+      const q = document.getElementById('qInput').value.toLowerCase();
+      const grid = document.getElementById('cardGrid');
+
+      if (mode === 'guide') {
+        grid.innerHTML = D.guides.map(g => `
+          <div class="cyber-card">
+            <div class="meta-row"><span class="tag-neon">PROTOCOL ${g.step}</span></div>
+            <h3>${g.title}</h3>
+            <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">${g.desc}</p>
+            <div class="snippet" style="height:auto;color:#bae6fd;">${g.example}</div>
+          </div>
+        `).join('');
+        return;
+      }
+
+      if (mode === 'admin') {
+        grid.innerHTML = `
+          <div class="cyber-card" style="grid-column:1/-1;">
+            <div class="meta-row"><span class="tag-neon">BACK-OFFICE · 대리 실행 요청</span><span style="color:var(--amber);">14건 대기</span></div>
+            ${D.admin.proxyRequests.map(r => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:13px;">
+                <div><strong style="color:var(--cyan);">${r.id}</strong> · ${r.promptTitle} <small style="color:var(--muted);">(${r.model} / ${r.requester})</small></div>
+                <button class="ghost-btn" style="padding:5px 10px;font-size:11.5px;" onclick="toast('${r.id} 실행 결과물 전송 완료')">결과물 회신</button>
+              </div>
+            `).join('')}
+          </div>
+          <div class="cyber-card" style="grid-column:1/-1;">
+            <div class="meta-row"><span class="tag-neon" style="color:#fda4af;border-color:rgba(244,63,94,0.4);">신고 게시물 처리</span></div>
+            ${D.admin.reports.map(r => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.07);font-size:13px;">
+                <div><strong>${r.id}</strong> · ${r.targetTitle} <small style="color:#fda4af;">[${r.reason}]</small></div>
+                <button class="ins-btn" style="padding:5px 10px;font-size:11.5px;" onclick="toast('${r.id} 블라인드 처리됨')">블라인드</button>
+              </div>
+            `).join('')}
+          </div>`;
+        return;
+      }
+
+      let items = D.prompts.filter(p => (curCat === 'all' || p.category === curCat) && (!q || (p.title+p.model+p.promptText).toLowerCase().includes(q)));
+      if (mode === 'ranking') items.sort((a,b) => b.rating - a.rating);
+
+      grid.innerHTML = items.map((p, idx) => `
+        <div class="cyber-card ${p.id===selectedId?'selected':''}" onclick="selectedId=${p.id};render()">
+          <div class="meta-row">
+            <span class="tag-neon">${mode==='ranking' ? '#0'+(idx+1)+' ' : ''}${p.category} · ${p.model}</span>
+            <span class="status-dot ${p.hasOutput?'ok':'wait'}">${p.hasOutput?'● OUTPUT OK':'◐ 대리실행'}</span>
+          </div>
+          <h3>${p.title}</h3>
+          <div class="snippet">${p.promptText}</div>
+          <div class="card-stats">
+            <span>${p.author} (${p.authorHandle})</span>
+            <span style="color:var(--amber);font-weight:700;">★ ${p.rating} · 🔖 ${p.bookmarks}</span>
+          </div>
+        </div>
+      `).join('');
+
+      renderInspector();
+    }
+
+    function renderInspector() {
+      const p = D.prompts.find(x => x.id === selectedId) || D.prompts[0];
+      const outBlock = (p.outputType === 'image' || p.outputType === 'media')
+        ? `<div class="ins-visual" style="background:${p.outputVisual.gradient}">
+             <span style="font-size:11px;font-weight:800;letter-spacing:0.08em;">${p.outputVisual.label}</span>
+             <strong style="font-size:13px;">${p.outputVisual.caption}</strong>
+           </div>`
+        : `<div class="ins-output">${p.outputContent}</div>`;
+
+      document.getElementById('inspector').innerHTML = `
+        <div class="ins-header">
+          <span class="chip" style="margin:0;">LIVE INSPECTOR · #${p.id}</span>
+          <span style="font-size:12px;color:var(--amber);font-weight:700;">★ ${p.rating} (${p.ratingCount})</span>
+        </div>
+        <h3 style="font-size:18px;margin-bottom:6px;line-height:1.35;">${p.title}</h3>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">by ${p.author} · ${p.authorBadge} · 팔로워 ${p.authorFollowers.toLocaleString()}</div>
+        <div style="font-size:11px;font-weight:700;color:var(--cyan);margin-bottom:6px;">PROMPT SOURCE</div>
+        <div class="ins-code">${p.promptText}</div>
+        <div style="font-size:11px;font-weight:700;color:var(--emerald);margin-bottom:6px;">EXECUTION OUTPUT · ${p.outputTitle}</div>
+        ${outBlock}
+        <div class="ins-actions">
+          <button class="ins-btn primary" onclick="navigator.clipboard?.writeText(D.prompts.find(x=>x.id===${p.id}).promptText);toast('프롬프트 원문 복사 완료!')">📋 프롬프트 복사</button>
+          <button class="ins-btn" onclick="toast('${p.hasOutput ? '보관함 즐겨찾기에 저장됨' : '관리자 대리 실행 요청이 접수됨!'}')">${p.hasOutput ? '☆ 즐겨찾기 저장' : '⚡ 대리 실행 신청'}</button>
+          <button class="ins-btn" onclick="toast('${p.author} 크리에이터 팔로우 완료')">+ 작성자 팔로우</button>
+          <button class="ins-btn" onclick="toast('신고 사유 접수 창이 열렸습니다')">🚨 게시물 신고</button>
+        </div>
+      `;
+    }
+
+    document.getElementById('qInput').addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>

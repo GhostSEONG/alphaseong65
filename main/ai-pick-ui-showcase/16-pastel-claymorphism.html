@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>16. Pastel Claymorphism 3D — AI-Pick</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --bg: #eef1ff;
+    --ink: #2b2d42;
+    --muted: #6c7293;
+    --purple: #7c6cf6;
+    --mint: #38d9a9;
+    --peach: #ff9f7f;
+    --sky: #60b8ff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', sans-serif; color: var(--ink);
+    background: linear-gradient(145deg, #f3e8ff 0%, #e0f2fe 50%, #fef3c7 100%);
+    min-height: 100vh; padding: 24px 24px 64px;
+  }
+  .clay {
+    background: rgba(255,255,255,0.88);
+    border-radius: 30px;
+    box-shadow:
+      12px 14px 28px rgba(108, 114, 147, 0.16),
+      inset -6px -6px 14px rgba(148, 163, 184, 0.16),
+      inset 6px 6px 14px rgba(255, 255, 255, 0.95);
+  }
+  .clay-btn {
+    border: none; border-radius: 999px; padding: 10px 18px; font-weight: 800; font-size: 13px;
+    cursor: pointer; color: var(--ink); background: #fff;
+    box-shadow:
+      6px 8px 16px rgba(108,114,147,0.18),
+      inset -3px -3px 8px rgba(148,163,184,0.2),
+      inset 4px 4px 8px rgba(255,255,255,0.95);
+    transition: transform .15s;
+  }
+  .clay-btn:hover { transform: translateY(-2px); }
+  .clay-btn.purple {
+    background: linear-gradient(145deg, #9587ff, #7261f3); color: #fff;
+    box-shadow: 6px 10px 20px rgba(124,108,246,0.38), inset -4px -4px 8px rgba(72,56,199,0.35), inset 4px 4px 8px rgba(255,255,255,0.4);
+  }
+  .clay-btn.mint {
+    background: linear-gradient(145deg, #5ce6be, #2bc496); color: #fff;
+    box-shadow: 6px 10px 20px rgba(56,217,169,0.34), inset -4px -4px 8px rgba(16,133,98,0.28), inset 4px 4px 8px rgba(255,255,255,0.4);
+  }
+  .clay-btn.peach {
+    background: linear-gradient(145deg, #ffb499, #ff855c); color: #fff;
+    box-shadow: 6px 10px 20px rgba(255,133,92,0.34), inset -4px -4px 8px rgba(196,74,35,0.28), inset 4px 4px 8px rgba(255,255,255,0.4);
+  }
+
+  .wrap { max-width: 1240px; margin: 0 auto; }
+  header {
+    padding: 14px 24px; margin-bottom: 24px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .brand { font-size: 22px; font-weight: 900; display: flex; align-items: center; gap: 10px; }
+  .orb {
+    width: 38px; height: 38px; border-radius: 16px;
+    background: linear-gradient(145deg, #9587ff, #60b8ff); color: #fff;
+    display: grid; place-items: center; font-weight: 900;
+    box-shadow: 4px 6px 12px rgba(124,108,246,0.35), inset 3px 3px 6px rgba(255,255,255,0.5);
+  }
+
+  .hero {
+    padding: 32px; margin-bottom: 24px;
+    display: flex; justify-content: space-between; align-items: center; gap: 24px; flex-wrap: wrap;
+    background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(243,232,255,0.9));
+  }
+  .hero h1 { font-size: 32px; font-weight: 900; line-height: 1.25; margin: 8px 0; }
+  .search-clay {
+    background: #f4f6ff; border-radius: 999px; padding: 12px 20px; width: 340px; max-width: 100%;
+    box-shadow: inset 4px 4px 10px rgba(148,163,184,0.22), inset -4px -4px 10px rgba(255,255,255,0.9);
+  }
+  .search-clay input { border: none; background: transparent; outline: none; width: 100%; font-size: 14px; }
+
+  .cats { display: flex; gap: 10px; margin-bottom: 22px; flex-wrap: wrap; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 22px; }
+  @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+
+  .card { padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  .pill-tag {
+    display: inline-block; padding: 5px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    background: #ede9fe; color: #6d28d9;
+  }
+  .pill-tag.mint { background: #d1fae5; color: #047857; }
+  .pill-tag.peach { background: #ffedd5; color: #c2410c; }
+  .soft-box {
+    background: #f6f8ff; border-radius: 20px; padding: 14px; font-size: 12.5px; color: #475569;
+    white-space: pre-wrap; max-height: 92px; overflow: hidden; margin: 12px 0;
+    box-shadow: inset 3px 3px 8px rgba(148,163,184,0.16), inset -3px -3px 8px #fff;
+  }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #2b2d42; color: #fff; padding: 12px 24px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; opacity: 0; transition: .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="clay">
+      <div class="brand"><div class="orb">P</div> AI-Pick 3D</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="clay-btn purple" onclick="setTab('board')">프롬프트</button>
+        <button class="clay-btn" onclick="setTab('rank')">🏆 랭킹</button>
+        <button class="clay-btn" onclick="setTab('guide')">🧸 초보 가이드</button>
+        <button class="clay-btn" onclick="setTab('admin')">🛡️ 관리자</button>
+      </div>
+      <button class="clay-btn mint" onclick="toast('폭신한 대리 실행 신청이 접수되었어요! ⚡')">⚡ 대리 실행 신청</button>
+    </header>
+
+    <section class="hero clay">
+      <div>
+        <span class="pill-tag">STYLE 16 · PASTEL CLAYMORPHISM 3D</span>
+        <h1>말랑하고 친근한 AI 프롬프트 놀이터 🍬</h1>
+        <p style="color:var(--muted);font-size:14.5px;">복잡한 AI 프롬프트도 결과물 미리보기와 대리 실행으로 누구나 즐겁게 고르세요!</p>
+      </div>
+      <div class="search-clay"><input id="q" placeholder="🔍 원하는 프롬프트나 결과물 검색..." /></div>
+    </section>
+
+    <div class="cats" id="cats"></div>
+    <main class="grid" id="grid"></main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    let cat = 'all', tab = 'board';
+    function toast(m) {
+      const t = document.getElementById('toast');
+      t.textContent = m; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+    function setTab(t) { tab = t; render(); }
+    function render() {
+      document.getElementById('cats').innerHTML = D.categories.map(c => `
+        <button class="clay-btn ${cat===c.id&&tab==='board'?'purple':''}" onclick="cat='${c.id}';tab='board';render()">${c.label} (${c.count})</button>
+      `).join('');
+      const g = document.getElementById('grid');
+
+      if (tab === 'guide') {
+        g.innerHTML = D.guides.map(x => `
+          <div class="clay card">
+            <div><span class="pill-tag mint">GUIDE ${x.step}</span><h3 style="margin:10px 0 6px;">${x.title}</h3><p style="font-size:13.5px;color:var(--muted);">${x.desc}</p></div>
+            <div class="soft-box">${x.example}</div>
+          </div>`).join('');
+        return;
+      }
+      if (tab === 'admin') {
+        g.innerHTML = `
+          <div class="clay card">
+            <h3>⚡ 대리 실행 요청 (${D.admin.stats.pendingProxy}건)</h3>
+            ${D.admin.proxyRequests.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eef1ff;font-size:13px;"><span><strong>${r.promptTitle}</strong> (${r.requester})</span><button class="clay-btn mint" style="padding:6px 12px;" onclick="toast('${r.id} 회신 완료!')">회신</button></div>`).join('')}
+          </div>
+          <div class="clay card">
+            <h3>🚨 신고 게시물 처리 (${D.admin.stats.pendingReports}건)</h3>
+            ${D.admin.reports.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #eef1ff;font-size:13px;"><span><strong>${r.targetTitle}</strong> [${r.reason}]</span><button class="clay-btn peach" style="padding:6px 12px;" onclick="toast('${r.id} 블라인드 완료!')">블라인드</button></div>`).join('')}
+          </div>`;
+        return;
+      }
+
+      const q = document.getElementById('q').value.toLowerCase();
+      let list = D.prompts.filter(p => (cat==='all'||p.category===cat) && (!q||(p.title+p.promptText).toLowerCase().includes(q)));
+      if (tab === 'rank') list.sort((a,b)=>b.rating-a.rating);
+
+      g.innerHTML = list.map((p,i) => `
+        <article class="clay card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <span class="pill-tag">${tab==='rank'?'#'+(i+1)+' ':''}${p.category}</span>
+                <span class="pill-tag ${p.hasOutput?'mint':'peach'}">${p.hasOutput?'✓ 결과물 OK':'⚡ 대리실행'}</span>
+              </div>
+              <strong style="color:#f59e0b;">★ ${p.rating}</strong>
+            </div>
+            <h3 style="font-size:18px;line-height:1.4;">${p.title}</h3>
+            <div class="soft-box">${p.promptText}</div>
+            ${p.outputVisual
+              ? `<div style="height:98px;border-radius:20px;padding:14px;margin-bottom:14px;background:${p.outputVisual.gradient};color:${p.outputType==='media'?'#fff':'#2b2d42'};display:flex;flex-direction:column;justify-content:space-between;">
+                   <small style="font-weight:800;">${p.outputVisual.label}</small><strong>${p.outputVisual.caption}</strong>
+                 </div>`
+              : `<div class="soft-box" style="background:#f0fdf4;color:#065f46;">${p.outputContent}</div>`}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12.5px;color:var(--muted);">${p.author} · 🔖 ${p.bookmarks}</span>
+            <div style="display:flex;gap:8px;">
+              <button class="clay-btn" style="padding:7px 14px;font-size:12px;" onclick="navigator.clipboard?.writeText(D.prompts.find(x=>x.id===${p.id}).promptText);toast('프롬프트가 복사되었어요!')">복사</button>
+              <button class="clay-btn ${p.hasOutput?'purple':'peach'}" style="padding:7px 14px;font-size:12px;" onclick="toast('${p.hasOutput?'보관함에 쏙 저장했어요!':'관리자 대리 실행 요청 완료!'}')">${p.hasOutput?'Pick 저장':'⚡ 대리실행'}</button>
+            </div>
+          </div>
+        </article>`).join('');
+    }
+    document.getElementById('q').addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>

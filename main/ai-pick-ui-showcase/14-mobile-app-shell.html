@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>14. Mobile-First Native App Shell — AI-Pick</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --stage: #eef2f7;
+    --phone-bg: #f6f7fb;
+    --card: #ffffff;
+    --ink: #111827;
+    --muted: #6b7280;
+    --blue: #3182f6;
+    --mint: #00c471;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    background: linear-gradient(135deg, #e2e8f0 0%, #f1f5f9 50%, #dbeafe 100%);
+    min-height: 100vh; padding: 24px;
+    display: grid; grid-template-columns: 300px 410px 300px; justify-content: center; gap: 28px; align-items: start;
+  }
+  @media (max-width: 1100px) { body { grid-template-columns: 1fr; justify-items: center; } .side-note { width: 410px; max-width: 100%; } }
+
+  .side-note {
+    background: rgba(255,255,255,0.85); backdrop-filter: blur(14px);
+    border-radius: 24px; padding: 22px; border: 1px solid #fff;
+    box-shadow: 0 12px 30px rgba(15,23,42,0.06);
+  }
+  .side-note h3 { font-size: 16px; font-weight: 800; margin-bottom: 10px; }
+  .side-note p, .side-note li { font-size: 13px; color: var(--muted); line-height: 1.55; }
+
+  /* Phone Hardware Frame */
+  .phone {
+    width: 410px; max-width: 100%; height: 780px;
+    background: var(--phone-bg); border-radius: 44px;
+    border: 10px solid #111827;
+    box-shadow: 0 28px 70px rgba(15,23,42,0.22);
+    display: flex; flex-direction: column; overflow: hidden; position: relative;
+  }
+  .notch {
+    height: 30px; background: #fff; display: flex; justify-content: space-between; align-items: center;
+    padding: 0 22px; font-size: 11.5px; font-weight: 700;
+  }
+  .island { width: 88px; height: 18px; background: #111827; border-radius: 99px; }
+  .app-header {
+    background: #fff; padding: 10px 18px 12px; display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid #eef0f4;
+  }
+  .app-logo { font-size: 19px; font-weight: 900; color: var(--blue); }
+  .app-scroll { flex: 1; overflow-y: auto; padding: 14px 16px 20px; }
+
+  /* Stories / Creators */
+  .stories { display: flex; gap: 12px; overflow-x: auto; padding-bottom: 12px; }
+  .story { display: flex; flex-direction: column; align-items: center; gap: 4px; min-width: 58px; cursor: pointer; }
+  .story-ring {
+    width: 52px; height: 52px; border-radius: 50%; padding: 2.5px;
+    background: linear-gradient(135deg, var(--blue), var(--mint));
+  }
+  .story-inner {
+    width: 100%; height: 100%; border-radius: 50%; background: #fff;
+    display: grid; place-items: center; font-weight: 800; font-size: 15px; color: var(--ink);
+  }
+  .story span { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  .m-chips { display: flex; gap: 6px; overflow-x: auto; margin-bottom: 12px; }
+  .m-chip {
+    border: none; background: #e9edf5; color: #4b5563; padding: 7px 13px; border-radius: 99px;
+    font-size: 12.5px; font-weight: 700; cursor: pointer; white-space: nowrap;
+  }
+  .m-chip.active { background: #111827; color: #fff; }
+
+  .m-card {
+    background: #fff; border-radius: 22px; padding: 16px; margin-bottom: 12px;
+    box-shadow: 0 3px 12px rgba(15,23,42,0.04);
+  }
+  .m-card h4 { font-size: 15px; font-weight: 800; line-height: 1.4; margin: 6px 0 8px; }
+  .m-snippet {
+    background: #f6f7fb; border-radius: 14px; padding: 10px 12px; font-size: 12px; color: #374151;
+    white-space: pre-wrap; max-height: 76px; overflow: hidden; margin-bottom: 10px;
+  }
+  .m-btn {
+    border: none; border-radius: 12px; padding: 8px 12px; font-size: 12px; font-weight: 700;
+    cursor: pointer; background: #eef5ff; color: var(--blue);
+  }
+  .m-btn.mint { background: #e6f9f0; color: #059669; }
+  .m-btn.full { width: 100%; background: var(--blue); color: #fff; padding: 12px; font-size: 13.5px; }
+
+  /* Bottom Tab Bar */
+  .tabbar {
+    height: 64px; background: #fff; border-top: 1px solid #eef0f4;
+    display: grid; grid-template-columns: repeat(5, 1fr); align-items: center;
+  }
+  .tabbar button {
+    border: none; background: transparent; display: flex; flex-direction: column; align-items: center; gap: 3px;
+    font-size: 10.5px; font-weight: 700; color: #9ca3af; cursor: pointer;
+  }
+  .tabbar button.active { color: var(--blue); }
+
+  /* Bottom Sheet inside phone */
+  .sheet-bg {
+    position: absolute; inset: 0; background: rgba(0,0,0,0.45); display: none; align-items: flex-end; z-index: 30;
+  }
+  .sheet-bg.open { display: flex; }
+  .sheet {
+    width: 100%; background: #fff; border-radius: 26px 26px 0 0; padding: 20px;
+    max-height: 78%; overflow-y: auto;
+  }
+  .handle { width: 40px; height: 4px; background: #d1d5db; border-radius: 99px; margin: 0 auto 14px; }
+  .m-toast {
+    position: absolute; bottom: 76px; left: 16px; right: 16px;
+    background: rgba(17,24,39,0.92); color: #fff; padding: 10px 14px; border-radius: 14px;
+    font-size: 12.5px; font-weight: 600; text-align: center; opacity: 0; transition: .2s; pointer-events: none; z-index: 40;
+  }
+  .m-toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <aside class="side-note">
+    <div style="font-size:11px;font-weight:800;color:var(--blue);margin-bottom:6px;">STYLE 14 · MOBILE-FIRST APP</div>
+    <h3>📱 토스·인스타 감성 모바일 앱 UX</h3>
+    <p style="margin-bottom:12px;">MZ·일반 사용자 유입 비중이 높은 경우를 상정한 네이티브 앱 스타일입니다. 가운데 스마트폰 화면을 직접 터치/스크롤해 보세요.</p>
+    <ul style="padding-left:16px;display:flex;flex-direction:column;gap:6px;">
+      <li>상단 크리에이터 스토리 바 (팔로우)</li>
+      <li>카테고리 스와이프 칩 & 원탭 복사</li>
+      <li>하단 5탭 네비게이션 (홈·랭킹·등록·가이드·마이)</li>
+      <li>바텀시트(Bottom Sheet) 대리 실행 신청</li>
+    </ul>
+  </aside>
+
+  <div class="phone">
+    <div class="notch"><span>9:41</span><div class="island"></div><span>5G 100%</span></div>
+    <div class="app-header">
+      <div class="app-logo">AI-Pick</div>
+      <div style="display:flex;gap:8px;">
+        <button class="m-btn mint" style="padding:6px 10px;" onclick="openProxySheet()">⚡ 대리실행</button>
+        <button class="m-btn" style="padding:6px 10px;" onclick="setTab('admin')">관리자</button>
+      </div>
+    </div>
+
+    <div class="app-scroll" id="appBody"></div>
+
+    <nav class="tabbar" id="tabbar">
+      <button class="active" onclick="setTab('home', this)"><span>🏠</span>홈</button>
+      <button onclick="setTab('rank', this)"><span>🏆</span>랭킹</button>
+      <button onclick="openProxySheet()"><span>➕</span>신청/등록</button>
+      <button onclick="setTab('guide', this)"><span>📘</span>가이드</button>
+      <button onclick="setTab('my', this)"><span>👤</span>마이</button>
+    </nav>
+
+    <div class="sheet-bg" id="sheetBg" onclick="if(event.target===this) closeSheet()">
+      <div class="sheet" id="sheetBody"></div>
+    </div>
+    <div class="m-toast" id="mToast"></div>
+  </div>
+
+  <aside class="side-note">
+    <h3>🔔 실시간 대리실행 · 공지 현황</h3>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px;" id="sideFeed"></div>
+  </aside>
+
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    let cat = 'all', tab = 'home';
+
+    function mToast(m) {
+      const t = document.getElementById('mToast');
+      t.textContent = m; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2100);
+    }
+    function setTab(t, btn) {
+      tab = t;
+      if (btn) {
+        document.querySelectorAll('#tabbar button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+      }
+      render();
+    }
+    function openProxySheet(title = '') {
+      document.getElementById('sheetBody').innerHTML = `
+        <div class="handle"></div>
+        <h3 style="font-size:18px;margin-bottom:6px;">⚡ 프롬프트 대리 실행 신청</h3>
+        <p style="font-size:13px;color:var(--muted);margin-bottom:14px;">결과물이 없거나 유료 AI 구독이 없어도 관리자가 대신 실행해 보내드려요.</p>
+        <input value="${title || '고해상도 아이소메트릭 3D 핀테크 앱 아이콘'}" style="width:100%;padding:11px;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:10px;font-size:13px;" />
+        <select style="width:100%;padding:11px;border:1px solid #e5e7eb;border-radius:12px;margin-bottom:14px;font-size:13px;">
+          <option>Midjourney v6.1</option><option>GPT-4o</option><option>Claude 3.5 Sonnet</option><option>Flux.1 Pro</option>
+        </select>
+        <button class="m-btn full" onclick="closeSheet();mToast('대리 실행 신청 완료! 알림으로 결과물을 보내드려요.')">무료로 대리 실행 신청하기</button>`;
+      document.getElementById('sheetBg').classList.add('open');
+    }
+    function closeSheet() { document.getElementById('sheetBg').classList.remove('open'); }
+
+    function render() {
+      const body = document.getElementById('appBody');
+      if (tab === 'guide') {
+        body.innerHTML = `<h3 style="font-size:17px;margin-bottom:12px;">📘 초보자 3분 프롬프트 가이드</h3>` + D.guides.map(g => `
+          <div class="m-card">
+            <span style="font-size:11px;font-weight:800;color:var(--blue);">STEP ${g.step}</span>
+            <h4>${g.title}</h4>
+            <p style="font-size:12.5px;color:var(--muted);margin-bottom:8px;">${g.desc}</p>
+            <div class="m-snippet" style="margin:0;">${g.example}</div>
+          </div>`).join('');
+        return;
+      }
+      if (tab === 'my') {
+        body.innerHTML = `
+          <div class="m-card" style="text-align:center;">
+            <div style="width:56px;height:56px;border-radius:50%;background:#eef5ff;color:var(--blue);display:grid;place-items:center;margin:0 auto 8px;font-size:22px;font-weight:900;">민</div>
+            <h4>김민서 (Master Picker)</h4>
+            <p style="font-size:12px;color:var(--muted);">작성한 글 12 · 즐겨찾기 8 · 팔로우 5</p>
+          </div>
+          <div class="m-card">
+            <h4>🔖 즐겨찾기 보관함</h4>
+            ${D.prompts.slice(0,3).map(p => `<div style="padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px;"><strong>${p.title}</strong><br/><small style="color:var(--muted);">★ ${p.rating} · ${p.model}</small></div>`).join('')}
+          </div>`;
+        return;
+      }
+      if (tab === 'admin') {
+        body.innerHTML = `
+          <div class="m-card">
+            <h4>🛡️ 모바일 관리자 (Back-Office)</h4>
+            <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">대리 실행 대기 ${D.admin.stats.pendingProxy}건 · 신고 ${D.admin.stats.pendingReports}건</p>
+            ${D.admin.proxyRequests.map(r => `
+              <div style="padding:9px 0;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12px;">
+                <div><strong>${r.promptTitle}</strong><br/><small>${r.requester} · ${r.model}</small></div>
+                <button class="m-btn mint" onclick="mToast('${r.id} 결과물 푸시 전송 완료!')">회신</button>
+              </div>`).join('')}
+          </div>`;
+        return;
+      }
+
+      let items = D.prompts.filter(p => cat==='all' || p.category===cat);
+      if (tab === 'rank') items.sort((a,b)=>b.rating-a.rating);
+
+      body.innerHTML = `
+        <div class="stories">
+          ${D.prompts.slice(0,6).map(p => `
+            <div class="story" onclick="mToast('${p.author} 크리에이터를 팔로우했어요!')">
+              <div class="story-ring"><div class="story-inner">${p.author[0]}</div></div>
+              <span>${p.author}</span>
+            </div>`).join('')}
+        </div>
+        <div class="m-chips">
+          ${D.categories.map(c => `<button class="m-chip ${cat===c.id?'active':''}" onclick="cat='${c.id}';render()">${c.label}</button>`).join('')}
+        </div>
+        ${items.map((p,i) => `
+          <div class="m-card">
+            <div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);">
+              <strong style="color:var(--blue);">${tab==='rank'?'#'+(i+1)+' ':''}${p.category} · ${p.model}</strong>
+              <span>★ ${p.rating}</span>
+            </div>
+            <h4>${p.title}</h4>
+            ${p.outputVisual
+              ? `<div style="height:92px;border-radius:14px;padding:10px 12px;margin-bottom:8px;background:${p.outputVisual.gradient};color:${p.outputType==='media'?'#fff':'#111827'};display:flex;flex-direction:column;justify-content:space-between;">
+                   <small style="font-weight:800;font-size:10px;">${p.outputVisual.label}</small><strong style="font-size:12px;">${p.outputVisual.caption}</strong>
+                 </div>`
+              : `<div class="m-snippet">${p.outputContent}</div>`}
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button class="m-btn" onclick="navigator.clipboard?.writeText(D.prompts.find(x=>x.id===${p.id}).promptText);mToast('프롬프트 복사 완료!')">복사</button>
+              <button class="m-btn" onclick="mToast('보관함에 저장되었어요!')">🔖 ${p.bookmarks}</button>
+              ${!p.hasOutput?`<button class="m-btn mint" onclick="openProxySheet('${p.title}')">⚡ 대리실행</button>`:''}
+            </div>
+          </div>`).join('')}`;
+    }
+
+    document.getElementById('sideFeed').innerHTML = D.notices.map(n => `
+      <div style="padding:10px;background:#fff;border-radius:12px;font-size:12.5px;">
+        <strong style="color:var(--blue);">[${n.type}]</strong> ${n.title}
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;">${n.date}</div>
+      </div>`).join('');
+    render();
+  </script>
+</body>
+</html>

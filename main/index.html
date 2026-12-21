@@ -106,6 +106,38 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .ui-btn {
+            background: linear-gradient(135deg, #3182f6, #8b5cf6);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            color: #ffffff;
+            text-decoration: none;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.35);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+        }
+
+        .ui-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 18px rgba(59, 130, 246, 0.5);
+            opacity: 0.95;
         }
 
         .logo {
@@ -419,9 +451,12 @@
                 🎮 심심풀이
                 <span class="logo-badge">Arcade</span>
             </a>
-            <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">
-                <span id="themeIcon">🌙</span> <span id="themeText">다크 모드</span>
-            </button>
+            <div class="nav-actions">
+                <a href="ai-pick-ui-showcase/t1.html" class="ui-btn">🎨 UI 30종 보기</a>
+                <button class="theme-btn" id="themeToggle" onclick="toggleTheme()">
+                    <span id="themeIcon">🌙</span> <span id="themeText">다크 모드</span>
+                </button>
+            </div>
         </div>
     </header>
 

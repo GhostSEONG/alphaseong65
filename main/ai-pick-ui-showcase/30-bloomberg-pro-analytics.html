@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>30. Bloomberg Pro Analytics Desk — AI-Pick</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --bg: #080a0e;
+    --panel: #10141c;
+    --border: #222a38;
+    --orange: #ff8c00;
+    --green: #00d084;
+    --red: #ff4d4f;
+    --blue: #38bdf8;
+    --ink: #e6edf3;
+    --muted: #7d8799;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', sans-serif; background: var(--bg); color: var(--ink);
+    min-height: 100vh; display: flex; flex-direction: column;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+  /* Ticker Tape */
+  .ticker {
+    background: #000; border-bottom: 1px solid var(--orange); padding: 6px 14px;
+    display: flex; gap: 22px; overflow-x: auto; font-size: 11.5px; white-space: nowrap;
+  }
+  .up { color: var(--green); font-weight: 700; }
+  .down { color: var(--red); font-weight: 700; }
+
+  header {
+    background: var(--panel); border-bottom: 1px solid var(--border); padding: 10px 16px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .brand { font-size: 16px; font-weight: 900; color: var(--orange); letter-spacing: 0.06em; }
+  .b-btn {
+    border: 1px solid var(--border); background: #171d29; color: var(--ink);
+    padding: 5px 11px; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: ui-monospace, monospace;
+  }
+  .b-btn:hover, .b-btn.active { background: var(--orange); color: #000; border-color: var(--orange); }
+
+  /* 4-Quadrant Trading Desk Grid */
+  .desk {
+    flex: 1; padding: 10px;
+    display: grid; grid-template-columns: 1.35fr 1fr; grid-template-rows: 1.2fr 0.8fr; gap: 10px;
+  }
+  @media (max-width: 980px) { .desk { grid-template-columns: 1fr; grid-template-rows: auto; } }
+  .quad {
+    background: var(--panel); border: 1px solid var(--border);
+    display: flex; flex-direction: column; overflow: hidden;
+  }
+  .q-head {
+    background: #161c28; border-bottom: 1px solid var(--border); padding: 7px 12px;
+    font-size: 11.5px; font-weight: 800; color: var(--orange);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .q-body { flex: 1; padding: 10px 12px; overflow-y: auto; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid #1b2230; }
+  th { color: var(--muted); font-size: 10.5px; text-transform: uppercase; }
+  tr.row-click { cursor: pointer; }
+  tr.row-click:hover, tr.row-click.sel { background: rgba(255,140,0,0.14); }
+
+  .spark { display: inline-flex; gap: 2px; align-items: flex-end; height: 14px; }
+  .spark i { display: block; width: 3px; background: var(--green); }
+  .code-blk {
+    background: #07090d; border: 1px solid var(--border); padding: 10px;
+    font-size: 11.5px; color: #cbd5e1; white-space: pre-wrap; margin: 6px 0 10px;
+  }
+  .toast {
+    position: fixed; bottom: 16px; right: 16px; background: var(--orange); color: #000;
+    padding: 8px 16px; font-family: ui-monospace, monospace; font-weight: 900; font-size: 12px;
+    opacity: 0; transition: .15s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="ticker mono">
+    <span><strong style="color:var(--orange);">AI-PICK INDEX</strong> 4,872.4 <span class="up">+3.4% ▲</span></span>
+    <span>MJ-V6.1 <span class="up">4.95★ +12.1%</span></span>
+    <span>CLAUDE-3.5 <span class="up">4.90★ +8.4%</span></span>
+    <span>GPT-4O <span class="up">4.80★ +5.2%</span></span>
+    <span>PROXY_QUEUE <span style="color:var(--orange);">14 OPEN</span></span>
+    <span>REPORTS <span class="down">5 FLAGGED</span></span>
+  </div>
+
+  <header>
+    <div class="brand mono">■ AI-PICK TERMINAL PRO // STYLE 30 ANALYTICS DESK</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;" id="cats"></div>
+    <div style="display:flex;gap:6px;">
+      <button class="b-btn active" onclick="toast('⚡ 대리 실행 오더(REQ-2042) 접수 완료!')">⚡ ORDER PROXY EXEC</button>
+      <button class="b-btn" onclick="toast('초보자 프롬프트 4단계 매뉴얼 활성화')">GUIDE</button>
+    </div>
+  </header>
+
+  <main class="desk">
+    <!-- Q1: Market Watch Prompt Table -->
+    <section class="quad">
+      <div class="q-head mono"><span>01. PROMPT MARKET WATCH (CLICK ROW TO INSPECT)</span><span class="up">LIVE FEED</span></div>
+      <div class="q-body"><table id="marketTable"></table></div>
+    </section>
+
+    <!-- Q2: Prompt & Output Live Inspector -->
+    <section class="quad">
+      <div class="q-head mono"><span>02. LIVE PROMPT / OUTPUT INSPECTOR</span><span id="insId" style="color:var(--blue);">#101</span></div>
+      <div class="q-body" id="inspector"></div>
+    </section>
+
+    <!-- Q3: FLOW 02 Proxy Execution Desk -->
+    <section class="quad">
+      <div class="q-head mono"><span>03. BACK-OFFICE // PROXY EXECUTION ORDER BOOK (14)</span><span style="color:var(--orange);">FLOW 02</span></div>
+      <div class="q-body"><table id="proxyTable"></table></div>
+    </section>
+
+    <!-- Q4: FLOW 03 Moderation & Beginner Guide -->
+    <section class="quad">
+      <div class="q-head mono"><span>04. RISK & MODERATION + NOTICES</span><span class="down">FLOW 03</span></div>
+      <div class="q-body" id="riskBox"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    let cat = 'all', selId = 102;
+    function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2100); }
+
+    function render() {
+      document.getElementById('cats').innerHTML = D.categories.map(c => `<button class="b-btn ${cat===c.id?'active':''}" onclick="cat='${c.id}';render()">${c.label}</button>`).join('');
+      const items = D.prompts.filter(p => cat==='all'||p.category===cat).sort((a,b)=>b.rating-a.rating);
+
+      document.getElementById('marketTable').innerHTML = `
+        <tr><th>TICKER</th><th>TITLE</th><th>MODEL</th><th>RATING</th><th>SAVED</th><th>TREND</th><th>STATUS</th></tr>
+        ${items.map(p => `
+          <tr class="row-click ${p.id===selId?'sel':''}" onclick="selId=${p.id};render()">
+            <td class="mono" style="color:var(--orange);font-weight:700;">PK-${p.id}</td>
+            <td><strong>${p.title.slice(0,28)}...</strong></td>
+            <td class="mono" style="color:var(--blue);">${p.model}</td>
+            <td class="mono up">★${p.rating}</td>
+            <td class="mono">${p.bookmarks}</td>
+            <td><span class="spark"><i style="height:5px"></i><i style="height:9px"></i><i style="height:7px"></i><i style="height:13px"></i></span></td>
+            <td class="mono" style="color:${p.hasOutput?'var(--green)':'var(--orange)'};">${p.hasOutput?'VERIFIED':'PROXY_REQ'}</td>
+          </tr>`).join('')}`;
+
+      const p = D.prompts.find(x => x.id === selId) || items[0] || D.prompts[0];
+      document.getElementById('insId').textContent = `PK-${p.id} · ${p.model}`;
+      document.getElementById('inspector').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+          <strong style="font-size:14px;">${p.title}</strong>
+          <span class="mono up">★ ${p.rating} (${p.ratingCount})</span>
+        </div>
+        <div class="mono" style="font-size:10.5px;color:var(--muted);">INPUT PROMPT SOURCE</div>
+        <div class="code-blk mono">${p.promptText}</div>
+        <div class="mono" style="font-size:10.5px;color:var(--green);">VERIFIED OUTPUT :: ${p.outputTitle}</div>
+        <div class="code-blk mono" style="border-color:${p.hasOutput?'var(--green)':'var(--orange)'};">${p.outputVisual ? p.outputVisual.label + '\n' + p.outputVisual.caption : p.outputContent}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="b-btn active" onclick="navigator.clipboard?.writeText(D.prompts.find(x=>x.id===${p.id}).promptText);toast('PK-${p.id} PROMPT COPIED')">COPY PROMPT</button>
+          <button class="b-btn" onclick="toast('PK-${p.id} BOOKMARKED')">SAVE (${p.bookmarks})</button>
+          ${!p.hasOutput?`<button class="b-btn" style="color:var(--orange);border-color:var(--orange);" onclick="toast('PK-${p.id} PROXY ORDER EXECUTED')">⚡ PROXY ORDER</button>`:''}
+        </div>`;
+
+      document.getElementById('proxyTable').innerHTML = `
+        <tr><th>ORDER ID</th><th>PROMPT</th><th>MODEL</th><th>USER</th><th>ACTION</th></tr>
+        ${D.admin.proxyRequests.map(r => `
+          <tr><td class="mono" style="color:var(--orange);">${r.id}</td><td>${r.promptTitle}</td><td class="mono">${r.model}</td><td>${r.requester}</td>
+          <td><button class="b-btn" onclick="toast('${r.id} OUTPUT DELIVERED')">DELIVER</button></td></tr>`).join('')}`;
+
+      document.getElementById('riskBox').innerHTML =
+        D.admin.reports.map(r => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid #1b2230;font-size:12px;">
+            <span><strong class="mono down">${r.id}</strong> ${r.targetTitle} [${r.reason}]</span>
+            <button class="b-btn" onclick="toast('${r.id} BLINDED')">BLIND</button>
+          </div>`).join('') +
+        `<div class="mono" style="font-size:10.5px;color:var(--orange);margin:10px 0 6px;">MARKET NOTICES</div>` +
+        D.notices.slice(0,2).map(n => `<div style="font-size:11.5px;color:var(--muted);padding:3px 0;">[${n.date}] ${n.title}</div>`).join('');
+    }
+    render();
+  </script>
+</body>
+</html>

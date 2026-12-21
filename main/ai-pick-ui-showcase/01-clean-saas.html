@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>01. Clean Modern SaaS — AI-Pick</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #2563eb;
+    --primary-soft: #eff6ff;
+    --emerald: #10b981;
+    --emerald-soft: #ecfdf5;
+    --orange: #f97316;
+    --orange-soft: #fff7ed;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+  }
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 40;
+    background: rgba(255,255,255,0.9);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  .header-inner {
+    max-width: 1320px; margin: 0 auto; padding: 0 24px;
+    height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 20px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 19px; letter-spacing: -0.02em; }
+  .brand-badge {
+    background: linear-gradient(135deg, var(--primary), #1d4ed8);
+    color: #fff; width: 32px; height: 32px; border-radius: 9px;
+    display: grid; place-items: center; font-size: 14px; font-weight: 800;
+  }
+  nav { display: flex; gap: 6px; }
+  nav button {
+    border: none; background: transparent; padding: 8px 14px; border-radius: 8px;
+    font-size: 14px; font-weight: 600; color: var(--muted); cursor: pointer; transition: .15s;
+  }
+  nav button:hover { color: var(--text); background: #f1f5f9; }
+  nav button.active { color: var(--primary); background: var(--primary-soft); }
+  .header-actions { display: flex; align-items: center; gap: 10px; }
+  .btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 600; cursor: pointer;
+    transition: .15s; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { background: #f1f5f9; }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-emerald { background: var(--emerald); border-color: var(--emerald); color: #fff; }
+  .btn-emerald:hover { background: #059669; }
+
+  /* Hero */
+  .hero {
+    background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 36px 24px 28px;
+  }
+  .hero-inner {
+    max-width: 1320px; margin: 0 auto;
+    display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; flex-wrap: wrap;
+  }
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--primary-soft); color: var(--primary);
+    font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px;
+  }
+  .hero h1 { font-size: 28px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 6px; }
+  .hero p { color: var(--muted); font-size: 15px; }
+  .search-wrap {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+    padding: 6px 8px 6px 14px; width: 380px; max-width: 100%;
+    box-shadow: 0 2px 8px rgba(15,23,42,0.04);
+  }
+  .search-wrap input {
+    border: none; outline: none; flex: 1; font-size: 14px; font-family: inherit;
+  }
+
+  /* Main Layout */
+  .container {
+    max-width: 1320px; margin: 24px auto 60px; padding: 0 24px;
+    display: grid; grid-template-columns: 230px 1fr 300px; gap: 24px; align-items: start;
+  }
+  @media (max-width: 1120px) { .container { grid-template-columns: 1fr; } }
+
+  /* Left Sidebar */
+  .panel {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px;
+  }
+  .panel-title { font-size: 12px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 12px; }
+  .cat-list { display: flex; flex-direction: column; gap: 4px; }
+  .cat-item {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 9px 12px; border-radius: 9px; border: none; background: transparent;
+    font-size: 14px; font-weight: 600; color: var(--text); cursor: pointer; text-align: left;
+  }
+  .cat-item:hover { background: #f1f5f9; }
+  .cat-item.active { background: var(--primary-soft); color: var(--primary); }
+  .cat-count { font-size: 12px; background: #f1f5f9; color: var(--muted); padding: 2px 8px; border-radius: 99px; }
+  .cat-item.active .cat-count { background: #dbeafe; color: var(--primary); }
+
+  .flow-box {
+    margin-top: 16px; padding: 14px; border-radius: 12px;
+    background: var(--emerald-soft); border: 1px solid #a7f3d0;
+  }
+  .flow-box h4 { font-size: 13px; color: #065f46; margin-bottom: 4px; }
+  .flow-box p { font-size: 12px; color: #047857; margin-bottom: 10px; }
+
+  /* Feed Cards */
+  .feed-bar {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px;
+  }
+  .feed-bar h2 { font-size: 17px; font-weight: 700; }
+  .sort-pills { display: flex; gap: 6px; }
+  .pill {
+    border: 1px solid var(--border); background: var(--surface); padding: 5px 11px;
+    border-radius: 99px; font-size: 12px; font-weight: 600; color: var(--muted); cursor: pointer;
+  }
+  .pill.active { background: var(--text); color: #fff; border-color: var(--text); }
+
+  .card-list { display: flex; flex-direction: column; gap: 16px; }
+  .prompt-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; transition: box-shadow .18s, border-color .18s;
+  }
+  .prompt-card:hover { border-color: #cbd5e1; box-shadow: 0 8px 24px rgba(15,23,42,0.06); }
+  .card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  .badges { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .badge { font-size: 11px; font-weight: 700; padding: 3px 9px; border-radius: 6px; }
+  .badge-cat { background: var(--primary-soft); color: var(--primary); }
+  .badge-model { background: #f1f5f9; color: #334155; }
+  .badge-verified { background: var(--emerald-soft); color: #059669; }
+  .badge-pending { background: var(--orange-soft); color: #c2410c; }
+  .card-title { font-size: 17px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 12px; }
+
+  .split-preview {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;
+  }
+  @media (max-width: 720px) { .split-preview { grid-template-columns: 1fr; } }
+  .box-prompt, .box-output {
+    border-radius: 10px; padding: 13px; font-size: 12.5px;
+    border: 1px solid var(--border);
+  }
+  .box-prompt { background: #f8fafc; }
+  .box-output { background: #ffffff; }
+  .box-label {
+    font-size: 11px; font-weight: 700; color: var(--muted);
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+  }
+  .mono {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    white-space: pre-wrap; color: #334155; font-size: 12px; line-height: 1.55;
+    max-height: 118px; overflow: hidden;
+  }
+  .visual-thumb {
+    height: 104px; border-radius: 8px; padding: 12px;
+    display: flex; flex-direction: column; justify-content: space-between; color: #0f172a;
+  }
+  .visual-thumb.dark { color: #fff; }
+  .visual-tag { font-size: 10px; font-weight: 800; letter-spacing: 0.06em; opacity: 0.9; }
+  .visual-cap { font-size: 12px; font-weight: 600; }
+
+  .card-footer {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding-top: 12px; border-top: 1px solid #f1f5f9; flex-wrap: wrap;
+  }
+  .author { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+  .avatar {
+    width: 28px; height: 28px; border-radius: 99px; background: var(--primary-soft); color: var(--primary);
+    display: grid; place-items: center; font-weight: 800; font-size: 12px;
+  }
+  .actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .act-btn {
+    border: 1px solid var(--border); background: #fff; padding: 5px 10px; border-radius: 8px;
+    font-size: 12px; font-weight: 600; color: #334155; cursor: pointer;
+  }
+  .act-btn:hover { background: #f8fafc; border-color: #cbd5e1; }
+  .act-btn.saved { background: #fef3c7; border-color: #fcd34d; color: #b45309; }
+  .act-btn.proxy { background: var(--orange-soft); border-color: #fdba74; color: #c2410c; }
+
+  /* Right Sidebar */
+  .rank-item {
+    display: flex; align-items: flex-start; gap: 10px; padding: 10px 0;
+    border-bottom: 1px solid #f1f5f9;
+  }
+  .rank-item:last-child { border-bottom: none; }
+  .rank-num {
+    width: 22px; height: 22px; border-radius: 6px; background: #f1f5f9; color: var(--muted);
+    font-size: 12px; font-weight: 800; display: grid; place-items: center; flex-shrink: 0;
+  }
+  .rank-num.top { background: var(--primary); color: #fff; }
+  .rank-title { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .rank-meta { font-size: 11.5px; color: var(--muted); }
+
+  /* Secondary Views (Guide / Admin / Notice) */
+  .view-section { display: none; }
+  .view-section.active { display: block; }
+  .guide-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  @media (max-width: 720px) { .guide-grid { grid-template-columns: 1fr; } }
+  .guide-card { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 18px; }
+  .guide-step { color: var(--primary); font-weight: 800; font-size: 12px; margin-bottom: 6px; }
+
+  .admin-kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+  .kpi { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+  .kpi span { font-size: 12px; color: var(--muted); }
+  .kpi strong { display: block; font-size: 24px; margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #f1f5f9; }
+  th { font-size: 11.5px; color: var(--muted); background: #f8fafc; }
+
+  /* Toast & Modal */
+  .toast {
+    position: fixed; bottom: 24px; right: 24px; background: #0f172a; color: #fff;
+    padding: 12px 18px; border-radius: 10px; font-size: 13px; font-weight: 600;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.2); opacity: 0; transform: translateY(10px);
+    transition: .2s; pointer-events: none; z-index: 100;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(15,23,42,0.45); display: none;
+    place-items: center; z-index: 90; padding: 20px;
+  }
+  .modal-bg.open { display: grid; }
+  .modal {
+    background: #fff; border-radius: 16px; width: 480px; max-width: 100%; padding: 24px;
+    box-shadow: 0 20px 50px rgba(15,23,42,0.2);
+  }
+  .modal h3 { font-size: 18px; margin-bottom: 6px; }
+  .modal p { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .field { margin-bottom: 12px; }
+  .field label { display: block; font-size: 12px; font-weight: 700; margin-bottom: 5px; }
+  .field input, .field select, .field textarea {
+    width: 100%; border: 1px solid var(--border); border-radius: 9px; padding: 9px 12px;
+    font-family: inherit; font-size: 13px;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-badge">P</div>
+        <span>AI-Pick</span>
+      </div>
+      <nav id="topNav">
+        <button class="active" data-view="board">카테고리 게시판</button>
+        <button data-view="ranking">랭킹</button>
+        <button data-view="guide">도움말 / 프리뷰</button>
+        <button data-view="notice">공지 · 이벤트</button>
+        <button data-view="admin">관리자(Back-Office)</button>
+      </nav>
+      <div class="header-actions">
+        <button class="btn" onclick="openModal('write')">+ 프롬프트 등록</button>
+        <button class="btn btn-primary" onclick="showToast('마이페이지 보관함: 즐겨찾기 3건 · 팔로우 2명')">마이페이지</button>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-eyebrow">STYLE 01 · CLEAN MODERN SAAS</div>
+        <h1>검증된 AI 프롬프트와 실행 결과물을 한눈에</h1>
+        <p>프롬프트(필수)와 실제 결과물을 나란히 확인하고, 별점 랭킹과 대리 실행 신청으로 시행착오를 줄이세요.</p>
+      </div>
+      <div class="search-wrap">
+        <span>🔍</span>
+        <input id="searchInput" type="text" placeholder="프롬프트, AI 모델, 태그 검색..." />
+      </div>
+    </div>
+  </section>
+
+  <main class="container">
+    <!-- Left Sidebar -->
+    <aside>
+      <div class="panel">
+        <div class="panel-title">카테고리별 게시판</div>
+        <div class="cat-list" id="catList"></div>
+        <div class="flow-box">
+          <h4>⚡ 프롬프트 대리 실행</h4>
+          <p>유료 AI 모델이 없어도 관리자가 대신 실행해 결과물을 회신해 드립니다.</p>
+          <button class="btn btn-emerald" style="width:100%;justify-content:center;" onclick="openModal('proxy')">대리 실행 신청하기</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Center Content -->
+    <section>
+      <!-- Board / Ranking View -->
+      <div id="view-board" class="view-section active">
+        <div class="feed-bar">
+          <h2 id="feedTitle">전체 프롬프트</h2>
+          <div class="sort-pills">
+            <button class="pill active" onclick="setSort('popular', this)">인기순</button>
+            <button class="pill" onclick="setSort('rating', this)">별점순</button>
+            <button class="pill" onclick="setSort('pending', this)">대리실행 가능</button>
+          </div>
+        </div>
+        <div class="card-list" id="cardList"></div>
+      </div>
+
+      <!-- Guide View -->
+      <div id="view-guide" class="view-section">
+        <div class="feed-bar"><h2>초보자를 위한 프롬프트 가이드 & 프리뷰</h2></div>
+        <div class="guide-grid" id="guideGrid"></div>
+      </div>
+
+      <!-- Notice View -->
+      <div id="view-notice" class="view-section">
+        <div class="panel">
+          <div class="feed-bar"><h2>공지사항 / 이벤트</h2></div>
+          <div id="noticeList"></div>
+        </div>
+      </div>
+
+      <!-- Admin Back-Office View -->
+      <div id="view-admin" class="view-section">
+        <div class="feed-bar"><h2>관리자 대시보드 (Back-Office)</h2></div>
+        <div class="admin-kpis" id="adminKpis"></div>
+        <div class="panel" style="margin-bottom:16px;">
+          <div class="panel-title">AI 프롬프트 대리 실행 요청 처리</div>
+          <table id="proxyTable"></table>
+        </div>
+        <div class="panel">
+          <div class="panel-title">신고 게시물 처리 현황</div>
+          <table id="reportTable"></table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar -->
+    <aside style="display:flex;flex-direction:column;gap:16px;">
+      <div class="panel">
+        <div class="panel-title">🏆 실시간 별점 TOP 5</div>
+        <div id="rankList"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">📢 공지 · 이벤트</div>
+        <div id="sideNotices" style="display:flex;flex-direction:column;gap:10px;font-size:12.5px;"></div>
+      </div>
+    </aside>
+  </main>
+
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modalContent"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    let state = { cat: 'all', sort: 'popular', q: '', saved: new Set([101, 102]), followed: new Set(['박서연']) };
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    // Navigation
+    document.querySelectorAll('#topNav button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#topNav button').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        const v = btn.dataset.view;
+        document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
+        if (v === 'ranking') {
+          document.getElementById('view-board').classList.add('active');
+          state.sort = 'rating';
+          document.getElementById('feedTitle').textContent = '🏆 별점 · 인기도 기반 랭킹 게시판';
+          renderCards();
+        } else {
+          document.getElementById('view-' + v).classList.add('active');
+          if (v === 'board') {
+            document.getElementById('feedTitle').textContent = state.cat === 'all' ? '전체 프롬프트' : state.cat + ' 게시판';
+            renderCards();
+          }
+        }
+      });
+    });
+
+    function renderCategories() {
+      const el = document.getElementById('catList');
+      el.innerHTML = D.categories.map(c => `
+        <button class="cat-item ${state.cat===c.id?'active':''}" onclick="selectCat('${c.id}')">
+          <span>${c.label}</span>
+          <span class="cat-count">${c.count}</span>
+        </button>
+      `).join('');
+    }
+    function selectCat(id) {
+      state.cat = id;
+      document.querySelector('[data-view="board"]').click();
+      renderCategories();
+      renderCards();
+    }
+    function setSort(s, btn) {
+      state.sort = s;
+      document.querySelectorAll('.sort-pills .pill').forEach(p => p.classList.remove('active'));
+      if (btn) btn.classList.add('active');
+      renderCards();
+    }
+
+    function renderCards() {
+      let items = D.prompts.filter(p => {
+        if (state.cat !== 'all' && p.category !== state.cat) return false;
+        if (state.sort === 'pending' && p.hasOutput) return false;
+        if (state.q) {
+          const q = state.q.toLowerCase();
+          return (p.title + p.promptText + p.model + p.tags.join(' ')).toLowerCase().includes(q);
+        }
+        return true;
+      });
+      if (state.sort === 'rating') items.sort((a,b) => b.rating - a.rating);
+      else items.sort((a,b) => b.bookmarks - a.bookmarks);
+
+      document.getElementById('cardList').innerHTML = items.map(p => {
+        let outHtml = '';
+        if (p.outputType === 'image' || p.outputType === 'media') {
+          outHtml = `
+            <div class="visual-thumb ${p.outputType==='media'?'dark':''}" style="background:${p.outputVisual.gradient}">
+              <span class="visual-tag">${p.outputVisual.label}</span>
+              <span class="visual-cap">${p.outputVisual.caption}</span>
+            </div>`;
+        } else {
+          outHtml = `<div class="mono">${p.outputContent}</div>`;
+        }
+        return `
+          <article class="prompt-card">
+            <div class="card-top">
+              <div class="badges">
+                <span class="badge badge-cat">${p.category}</span>
+                <span class="badge badge-model">${p.model}</span>
+                ${p.hasOutput
+                  ? '<span class="badge badge-verified">✓ 실행 결과물 포함</span>'
+                  : '<span class="badge badge-pending">⚡ 결과물 미등록 · 대리실행 가능</span>'}
+              </div>
+              <span style="font-size:12px;color:var(--muted);">${p.createdAt}</span>
+            </div>
+            <h3 class="card-title">${p.title}</h3>
+            <div class="split-preview">
+              <div class="box-prompt">
+                <div class="box-label">
+                  <span>PROMPT (필수)</span>
+                  <button class="act-btn" style="padding:2px 8px;font-size:11px;" onclick="copyPrompt(${p.id})">복사</button>
+                </div>
+                <div class="mono">${p.promptText}</div>
+              </div>
+              <div class="box-output">
+                <div class="box-label"><span>OUTPUT · ${p.outputTitle}</span></div>
+                ${outHtml}
+              </div>
+            </div>
+            <div class="card-footer">
+              <div class="author">
+                <div class="avatar">${p.author[0]}</div>
+                <div>
+                  <strong>${p.author}</strong> <span style="color:var(--muted);font-size:12px;">${p.authorBadge}</span>
+                </div>
+                <button class="act-btn" onclick="toggleFollow('${p.author}')">${state.followed.has(p.author)?'팔로잉 ✓':'+ 팔로우'}</button>
+              </div>
+              <div class="actions">
+                <button class="act-btn" onclick="ratePrompt(${p.id})">★ ${p.rating} (${p.ratingCount})</button>
+                <button class="act-btn ${state.saved.has(p.id)?'saved':''}" onclick="toggleSave(${p.id})">${state.saved.has(p.id)?'★ 보관됨':'☆ 즐겨찾기'} ${p.bookmarks}</button>
+                ${!p.hasOutput ? `<button class="act-btn proxy" onclick="openModal('proxy', '${p.title}')">⚡ 대리 실행 신청</button>` : ''}
+                <button class="act-btn" onclick="openModal('report', '${p.title}')">신고</button>
+              </div>
+            </div>
+          </article>`;
+      }).join('') || '<div class="panel" style="text-align:center;color:var(--muted);">검색 결과가 없습니다.</div>';
+    }
+
+    function copyPrompt(id) {
+      const p = D.prompts.find(x => x.id === id);
+      navigator.clipboard?.writeText(p.promptText);
+      showToast('프롬프트가 클립보드에 복사되었습니다.');
+    }
+    function ratePrompt(id) {
+      const p = D.prompts.find(x => x.id === id);
+      p.ratingCount += 1;
+      renderCards();
+      showToast(`"${p.title.slice(0,18)}..."에 별점 ★ 5.0을 남겼습니다.`);
+    }
+    function toggleSave(id) {
+      if (state.saved.has(id)) { state.saved.delete(id); showToast('보관함에서 제거했습니다.'); }
+      else { state.saved.add(id); showToast('마이페이지 보관함에 저장했습니다.'); }
+      renderCards();
+    }
+    function toggleFollow(author) {
+      if (state.followed.has(author)) { state.followed.delete(author); showToast(`${author} 팔로우를 취소했습니다.`); }
+      else { state.followed.add(author); showToast(`${author} 크리에이터를 팔로우합니다.`); }
+      renderCards();
+    }
+
+    function renderSidebars() {
+      const top5 = [...D.prompts].sort((a,b) => b.rating - a.rating).slice(0,5);
+      document.getElementById('rankList').innerHTML = top5.map((p,i) => `
+        <div class="rank-item">
+          <div class="rank-num ${i<3?'top':''}">${i+1}</div>
+          <div>
+            <div class="rank-title">${p.title}</div>
+            <div class="rank-meta">★ ${p.rating} · ${p.category} · ${p.author}</div>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('sideNotices').innerHTML = D.notices.slice(0,3).map(n => `
+        <div><span class="badge ${n.type==='이벤트'?'badge-pending':'badge-cat'}" style="margin-right:6px;">${n.type}</span>${n.title}</div>
+      `).join('');
+
+      document.getElementById('guideGrid').innerHTML = D.guides.map(g => `
+        <div class="guide-card">
+          <div class="guide-step">GUIDE ${g.step}</div>
+          <h3 style="font-size:16px;margin-bottom:6px;">${g.title}</h3>
+          <p style="font-size:13px;color:var(--muted);margin-bottom:10px;">${g.desc}</p>
+          <div style="background:#f8fafc;border:1px solid var(--border);border-radius:8px;padding:10px;font-size:12px;color:#334155;">${g.example}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('noticeList').innerHTML = D.notices.map(n => `
+        <div style="display:flex;justify-content:space-between;padding:12px 0;border-bottom:1px solid #f1f5f9;font-size:14px;">
+          <div><span class="badge ${n.type==='이벤트'?'badge-pending':'badge-cat'}" style="margin-right:8px;">${n.type}</span><strong>${n.title}</strong></div>
+          <span style="color:var(--muted);font-size:12.5px;">${n.date}</span>
+        </div>
+      `).join('');
+
+      const s = D.admin.stats;
+      document.getElementById('adminKpis').innerHTML = `
+        <div class="kpi"><span>전체 가입 회원</span><strong>${s.totalUsers.toLocaleString()}</strong></div>
+        <div class="kpi"><span>대리 실행 대기</span><strong style="color:var(--primary)">${s.pendingProxy}건</strong></div>
+        <div class="kpi"><span>미처리 신고</span><strong style="color:var(--orange)">${s.pendingReports}건</strong></div>
+        <div class="kpi"><span>오늘 등록 프롬프트</span><strong style="color:var(--emerald)">${s.todayPrompts}</strong></div>
+      `;
+      document.getElementById('proxyTable').innerHTML = `
+        <tr><th>요청ID</th><th>프롬프트</th><th>신청자</th><th>모델</th><th>상태</th><th>처리</th></tr>
+        ${D.admin.proxyRequests.map(r => `
+          <tr><td>${r.id}</td><td>${r.promptTitle}</td><td>${r.requester}</td><td>${r.model}</td><td>${r.status}</td>
+          <td><button class="act-btn" onclick="showToast('${r.id} 결과물 회신 완료 처리됨')">결과물 회신</button></td></tr>
+        `).join('')}
+      `;
+      document.getElementById('reportTable').innerHTML = `
+        <tr><th>신고ID</th><th>대상 게시물</th><th>사유</th><th>상태</th><th>조치</th></tr>
+        ${D.admin.reports.map(r => `
+          <tr><td>${r.id}</td><td>${r.targetTitle}</td><td>${r.reason}</td><td>${r.status}</td>
+          <td><button class="act-btn" onclick="showToast('${r.id} 블라인드 조치 완료')">블라인드</button></td></tr>
+        `).join('')}
+      `;
+    }
+
+    function openModal(type, title = '') {
+      const m = document.getElementById('modalContent');
+      if (type === 'proxy') {
+        m.innerHTML = `
+          <h3>⚡ 프롬프트 대리 실행 신청</h3>
+          <p>결과물이 없거나 유료 AI 도구 사용이 어려운 경우 관리자가 직접 실행 후 결과물을 회신합니다.</p>
+          <div class="field"><label>대상 프롬프트</label><input value="${title || '고해상도 아이소메트릭 3D 핀테크 앱 아이콘 12종'}" /></div>
+          <div class="field"><label>희망 AI 모델</label><select><option>GPT-4o</option><option>Claude 3.5 Sonnet</option><option>Midjourney v6.1</option><option>Flux.1 Pro</option></select></div>
+          <div class="field"><label>추가 요청사항</label><textarea rows="3" placeholder="원하는 출력 형식이나 변수 값을 입력하세요."></textarea></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button class="btn" onclick="closeModal()">취소</button>
+            <button class="btn btn-emerald" onclick="closeModal();showToast('대리 실행 신청이 접수되었습니다. (관리자 대기열 등록)')">신청 접수</button>
+          </div>`;
+      } else if (type === 'report') {
+        m.innerHTML = `
+          <h3>🚨 부적절 게시물 신고</h3>
+          <p>신고된 게시물은 관리자 검토 후 블라인드 또는 삭제 조치됩니다.</p>
+          <div class="field"><label>대상</label><input value="${title}" readonly /></div>
+          <div class="field"><label>신고 사유</label><select><option>저작권 침해 / 무단 복제</option><option>스팸 / 광고성 게시물</option><option>유해 / 정책 위반 프롬프트</option></select></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button class="btn" onclick="closeModal()">취소</button>
+            <button class="btn btn-primary" onclick="closeModal();showToast('신고가 접수되었습니다.')">신고 제출</button>
+          </div>`;
+      } else {
+        m.innerHTML = `
+          <h3>✍️ 새 프롬프트 등록</h3>
+          <p>프롬프트(필수)와 실행 결과물(선택)을 함께 공유해 보세요.</p>
+          <div class="field"><label>카테고리</label><select><option>텍스트</option><option>이미지</option><option>영상·오디오</option><option>코드</option></select></div>
+          <div class="field"><label>제목</label><input placeholder="예: 스타트업 IR 피치덱 생성 프롬프트" /></div>
+          <div class="field"><label>프롬프트 본문 (필수)</label><textarea rows="3" placeholder="검증된 프롬프트를 입력하세요"></textarea></div>
+          <div class="field"><label>실행 결과물 (선택)</label><textarea rows="2" placeholder="실행 결과를 붙여넣으면 신뢰도가 올라갑니다"></textarea></div>
+          <div style="display:flex;justify-content:flex-end;gap:8px;">
+            <button class="btn" onclick="closeModal()">취소</button>
+            <button class="btn btn-primary" onclick="closeModal();showToast('새 프롬프트가 등록되었습니다!')">등록하기</button>
+          </div>`;
+      }
+      document.getElementById('modalBg').classList.add('open');
+    }
+    function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+
+    document.getElementById('searchInput').addEventListener('input', e => { state.q = e.target.value; renderCards(); });
+    renderCategories(); renderCards(); renderSidebars();
+  </script>
+</body>
+</html>

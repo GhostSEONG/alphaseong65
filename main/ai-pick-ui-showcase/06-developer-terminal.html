@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>06. Developer IDE Command Center — AI-Pick</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --bg: #0d1117;
+    --sidebar: #161b22;
+    --panel: #0d1117;
+    --border: #30363d;
+    --text: #e6edf3;
+    --muted: #8b949e;
+    --blue: #58a6ff;
+    --green: #3fb950;
+    --yellow: #d29922;
+    --red: #f85149;
+    --purple: #bc8cff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', -apple-system, sans-serif;
+    background: var(--bg); color: var(--text);
+    height: 100vh; display: flex; flex-direction: column; overflow: hidden;
+  }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+  /* Titlebar */
+  .titlebar {
+    height: 44px; background: #010409; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 16px; gap: 12px;
+  }
+  .dots { display: flex; gap: 7px; align-items: center; }
+  .dot { width: 11px; height: 11px; border-radius: 50%; }
+  .cmd-palette {
+    background: #161b22; border: 1px solid var(--border); border-radius: 6px;
+    padding: 5px 12px; width: 420px; max-width: 50vw; display: flex; align-items: center; gap: 8px;
+  }
+  .cmd-palette input {
+    background: transparent; border: none; outline: none; color: var(--text); font-size: 12.5px; flex: 1;
+  }
+  .kbd {
+    font-size: 10.5px; border: 1px solid var(--border); border-radius: 4px;
+    padding: 1px 5px; color: var(--muted);
+  }
+
+  /* Main IDE Shell */
+  .ide-shell {
+    flex: 1; display: grid; grid-template-columns: 240px 280px 1fr; overflow: hidden;
+  }
+  @media (max-width: 980px) { .ide-shell { grid-template-columns: 200px 1fr; } .list-pane { display: none; } }
+
+  /* Explorer Sidebar */
+  .explorer {
+    background: var(--sidebar); border-right: 1px solid var(--border);
+    padding: 12px 10px; overflow-y: auto;
+  }
+  .tree-group { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; padding: 10px 8px 6px; }
+  .tree-item {
+    display: flex; align-items: center; justify-content: space-between;
+    width: 100%; background: transparent; border: none; color: var(--text);
+    padding: 6px 10px; border-radius: 6px; font-size: 13px; cursor: pointer; text-align: left;
+  }
+  .tree-item:hover { background: rgba(177,186,196,0.1); }
+  .tree-item.active { background: rgba(88,166,255,0.16); color: var(--blue); font-weight: 600; }
+
+  /* Prompt File List */
+  .list-pane {
+    background: #10151c; border-right: 1px solid var(--border);
+    overflow-y: auto; padding: 10px;
+  }
+  .file-row {
+    padding: 10px 12px; border-radius: 6px; border: 1px solid transparent;
+    cursor: pointer; margin-bottom: 6px;
+  }
+  .file-row:hover { background: rgba(255,255,255,0.04); }
+  .file-row.active { background: rgba(88,166,255,0.12); border-color: rgba(88,166,255,0.4); }
+  .file-row h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; line-height: 1.35; }
+  .file-meta { font-size: 11px; color: var(--muted); display: flex; justify-content: space-between; }
+
+  /* Editor Split Pane */
+  .editor-pane { display: flex; flex-direction: column; overflow: hidden; }
+  .tab-bar {
+    height: 38px; background: var(--sidebar); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+  }
+  .tab-active {
+    font-size: 12.5px; color: var(--text); display: flex; align-items: center; gap: 8px;
+  }
+  .gh-btn {
+    background: #21262d; border: 1px solid var(--border); color: var(--text);
+    padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer;
+  }
+  .gh-btn:hover { background: #30363d; }
+  .gh-btn.green { background: #238636; border-color: #2ea043; color: #fff; }
+
+  .diff-grid {
+    flex: 1; display: grid; grid-template-columns: 1fr 1fr; overflow: hidden;
+  }
+  @media (max-width: 780px) { .diff-grid { grid-template-columns: 1fr; overflow-y: auto; } }
+  .pane-col { padding: 18px; overflow-y: auto; border-right: 1px solid var(--border); }
+  .pane-head {
+    font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase;
+    padding-bottom: 10px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .code-view {
+    background: #010409; border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px; font-size: 12.5px; line-height: 1.65; white-space: pre-wrap; color: #c9d1d9;
+  }
+  .tag-pill {
+    display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 99px;
+    background: rgba(88,166,255,0.12); color: var(--blue); border: 1px solid rgba(88,166,255,0.3);
+    margin-right: 5px;
+  }
+
+  /* Status Bar */
+  .statusbar {
+    height: 28px; background: #1f6feb; color: #fff; font-size: 11.5px;
+    display: flex; align-items: center; justify-content: space-between; padding: 0 14px;
+  }
+  .toast {
+    position: fixed; bottom: 40px; right: 20px; background: #21262d; border: 1px solid var(--blue);
+    color: #fff; padding: 9px 14px; border-radius: 6px; font-size: 12.5px; opacity: 0; transition: .15s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="titlebar">
+    <div class="dots">
+      <span class="dot" style="background:#ff5f56"></span>
+      <span class="dot" style="background:#ffbd2e"></span>
+      <span class="dot" style="background:#27c93f"></span>
+      <span class="mono" style="margin-left:10px;font-size:12.5px;font-weight:700;">ai-pick-workspace — STYLE 06 IDE</span>
+    </div>
+    <div class="cmd-palette">
+      <span style="color:var(--muted);">⌘</span>
+      <input id="cmdSearch" placeholder="Search prompts, models, #tags..." />
+      <span class="kbd mono">Ctrl K</span>
+    </div>
+    <button class="gh-btn green" onclick="toast('새 프롬프트 .prompt.md 파일 생성 완료')">+ New Prompt</button>
+  </div>
+
+  <div class="ide-shell">
+    <!-- Left Tree -->
+    <aside class="explorer">
+      <div class="tree-group">FRONT-OFFICE / BOARDS</div>
+      <div id="catTree"></div>
+      <div class="tree-group" style="margin-top:10px;">VIEWS & DOCS</div>
+      <button class="tree-item" onclick="showPanel('ranking')"><span>🏆 ranking.leaderboard</span></button>
+      <button class="tree-item" onclick="showPanel('guide')"><span>📖 prompt-guide.md</span></button>
+      <button class="tree-item" onclick="showPanel('notice')"><span>📢 notices-events.log</span></button>
+      <div class="tree-group" style="margin-top:10px;">BACK-OFFICE / ADMIN</div>
+      <button class="tree-item" onclick="showPanel('admin')"><span>⚡ proxy-queue.json</span><span style="color:var(--yellow);">14</span></button>
+      <button class="tree-item" onclick="showPanel('admin')"><span>🚨 report-moderation.log</span><span style="color:var(--red);">5</span></button>
+    </aside>
+
+    <!-- Middle File List -->
+    <section class="list-pane" id="fileList"></section>
+
+    <!-- Right Split Diff Viewer -->
+    <section class="editor-pane" id="editorPane"></section>
+  </div>
+
+  <footer class="statusbar mono">
+    <span>main* · AI-Pick v1.2 · Front-Office + Back-Office</span>
+    <span>Proxy Queue: 14 pending · Reports: 5 open · UTF-8</span>
+  </footer>
+
+  <div class="toast" id="toast"></div>
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    let curCat = 'all', curId = 103, specialView = null;
+
+    function toast(m) {
+      const t = document.getElementById('toast');
+      t.textContent = m; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2100);
+    }
+
+    function showPanel(v) { specialView = v; render(); }
+
+    function render() {
+      document.getElementById('catTree').innerHTML = D.categories.map(c => `
+        <button class="tree-item ${!specialView && curCat===c.id?'active':''}" onclick="curCat='${c.id}';specialView=null;render()">
+          <span>📁 ${c.label}</span><span class="mono" style="font-size:11px;color:var(--muted);">${c.count}</span>
+        </button>`).join('');
+
+      const q = document.getElementById('cmdSearch').value.toLowerCase();
+      let items = D.prompts.filter(p => (curCat==='all'||p.category===curCat) && (!q||(p.title+p.promptText+p.model).toLowerCase().includes(q)));
+      if (specialView === 'ranking') items.sort((a,b)=>b.rating-a.rating);
+
+      document.getElementById('fileList').innerHTML = items.map(p => `
+        <div class="file-row ${p.id===curId?'active':''}" onclick="curId=${p.id};if(specialView!=='ranking')specialView=null;render()">
+          <h4>${p.title}</h4>
+          <div class="file-meta mono">
+            <span>${p.model}</span>
+            <span style="color:${p.hasOutput?'var(--green)':'var(--yellow)'};">★${p.rating} ${p.hasOutput?'[OUT]':'[REQ]'}</span>
+          </div>
+        </div>`).join('');
+
+      const ed = document.getElementById('editorPane');
+      if (specialView === 'guide') {
+        ed.innerHTML = `
+          <div class="tab-bar"><span class="tab-active mono">📖 prompt-guide.md (Preview)</span></div>
+          <div style="padding:24px;overflow-y:auto;">
+            ${D.guides.map(g => `<div style="margin-bottom:20px;border-bottom:1px solid var(--border);padding-bottom:16px;">
+              <div class="mono" style="color:var(--blue);font-size:12px;">## STEP ${g.step}</div>
+              <h3 style="margin:6px 0;">${g.title}</h3>
+              <p style="color:var(--muted);font-size:13.5px;margin-bottom:8px;">${g.desc}</p>
+              <div class="code-view mono">${g.example}</div>
+            </div>`).join('')}
+          </div>`;
+        return;
+      }
+      if (specialView === 'notice') {
+        ed.innerHTML = `
+          <div class="tab-bar"><span class="tab-active mono">📢 notices-events.log</span></div>
+          <div style="padding:24px;overflow-y:auto;">
+            ${D.notices.map(n => `<div class="code-view mono" style="margin-bottom:10px;">[${n.date}] [${n.type}] ${n.title}</div>`).join('')}
+          </div>`;
+        return;
+      }
+      if (specialView === 'admin') {
+        ed.innerHTML = `
+          <div class="tab-bar"><span class="tab-active mono">🛡️ back-office/moderation-console</span></div>
+          <div class="diff-grid">
+            <div class="pane-col">
+              <div class="pane-head"><span>PROXY EXECUTION QUEUE</span><span style="color:var(--yellow);">14 PENDING</span></div>
+              ${D.admin.proxyRequests.map(r => `
+                <div class="code-view" style="margin-bottom:10px;">
+                  <div class="mono" style="color:var(--blue);">${r.id} · ${r.model}</div>
+                  <div style="margin:4px 0;font-weight:700;">${r.promptTitle}</div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                    <small style="color:var(--muted);">Requester: ${r.requester} (${r.status})</small>
+                    <button class="gh-btn green" onclick="toast('${r.id} 결과물 회신 완료')">Run & Reply</button>
+                  </div>
+                </div>`).join('')}
+            </div>
+            <div class="pane-col" style="border-right:none;">
+              <div class="pane-head"><span>REPORTED POSTS</span><span style="color:var(--red);">5 OPEN</span></div>
+              ${D.admin.reports.map(r => `
+                <div class="code-view" style="margin-bottom:10px;">
+                  <div class="mono" style="color:var(--red);">${r.id} · ${r.reason}</div>
+                  <div style="margin:4px 0;font-weight:700;">${r.targetTitle}</div>
+                  <div style="display:flex;justify-content:space-between;align-items:center;margin-top:8px;">
+                    <small style="color:var(--muted);">Reporter: ${r.reporter} (${r.status})</small>
+                    <button class="gh-btn" onclick="toast('${r.id} 블라인드 처리됨')">Blind / Delete</button>
+                  </div>
+                </div>`).join('')}
+            </div>
+          </div>`;
+        return;
+      }
+
+      const p = D.prompts.find(x => x.id === curId) || items[0] || D.prompts[0];
+      ed.innerHTML = `
+        <div class="tab-bar">
+          <div class="tab-active mono">
+            <span>📄 prompt-${p.id}.md</span>
+            <span class="tag-pill">${p.category}</span>
+            <span class="tag-pill" style="color:var(--purple);border-color:rgba(188,140,255,0.35);">${p.model}</span>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="gh-btn" onclick="toast('★ Star 부여 완료 (${p.ratingCount+1})')">★ Star ${p.rating}</button>
+            <button class="gh-btn" onclick="toast('마이페이지 보관함에 Fork/저장됨')">🔖 Save ${p.bookmarks}</button>
+            <button class="gh-btn green" onclick="navigator.clipboard?.writeText(D.prompts.find(x=>x.id===${p.id}).promptText);toast('프롬프트 클립보드 복사!')">Copy Prompt</button>
+          </div>
+        </div>
+        <div class="diff-grid">
+          <div class="pane-col">
+            <div class="pane-head"><span>LEFT · PROMPT INPUT (필수)</span><span class="mono">${p.authorHandle}</span></div>
+            <h2 style="font-size:18px;margin-bottom:10px;">${p.title}</h2>
+            <div style="margin-bottom:12px;">${p.tags.map(t=>`<span class="tag-pill">#${t}</span>`).join('')}</div>
+            <div class="code-view mono">${p.promptText}</div>
+            <div style="margin-top:14px;display:flex;gap:8px;">
+              <button class="gh-btn" onclick="toast('${p.author} 팔로우 완료')">+ Follow ${p.author}</button>
+              <button class="gh-btn" style="color:var(--red);" onclick="toast('신고가 관리자 큐에 접수되었습니다.')">🚨 Report Issue</button>
+            </div>
+          </div>
+          <div class="pane-col" style="border-right:none;">
+            <div class="pane-head">
+              <span>RIGHT · EXECUTION OUTPUT</span>
+              <span style="color:${p.hasOutput?'var(--green)':'var(--yellow)'};">${p.hasOutput?'● VERIFIED':'◐ PENDING PROXY'}</span>
+            </div>
+            <div style="font-size:13px;color:var(--muted);margin-bottom:10px;">${p.outputTitle}</div>
+            ${p.outputVisual
+              ? `<div style="height:190px;border-radius:8px;padding:18px;display:flex;flex-direction:column;justify-content:space-between;background:${p.outputVisual.gradient};color:${p.outputType==='media'?'#fff':'#0d1117'};border:1px solid var(--border);">
+                   <span class="mono" style="font-size:11px;font-weight:800;">${p.outputVisual.label}</span>
+                   <strong>${p.outputVisual.caption}</strong>
+                 </div>`
+              : `<div class="code-view mono" style="border-color:${p.hasOutput?'rgba(63,185,80,0.4)':'rgba(210,153,34,0.4)'};">${p.outputContent}</div>`}
+            ${!p.hasOutput ? `<button class="gh-btn green" style="margin-top:14px;width:100%;padding:10px;" onclick="toast('프롬프트 대리 실행 요청(FLOW 02) 접수 완료!')">⚡ 관리자 대리 실행 신청 (FLOW 02)</button>` : ''}
+          </div>
+        </div>`;
+    }
+
+    document.getElementById('cmdSearch').addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>29. Pastel Macaron Sticker Diary — AI-Pick</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --pink: #ff7eb6;
+    --pink-soft: #fff0f6;
+    --butter: #fff7cc;
+    --sky: #dff4ff;
+    --mint: #dcfaee;
+    --ink: #4a3748;
+    --muted: #8a7288;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', sans-serif; color: var(--ink);
+    background-color: #fff6fa;
+    background-image:
+      linear-gradient(90deg, rgba(255,126,182,0.08) 50%, transparent 50%),
+      linear-gradient(rgba(255,126,182,0.08) 50%, transparent 50%);
+    background-size: 36px 36px;
+    padding: 24px 20px 64px;
+  }
+  .wrap { max-width: 1200px; margin: 0 auto; }
+  .diary-card {
+    background: #fff; border: 2px dashed #f5b6d2; border-radius: 26px;
+    box-shadow: 0 8px 20px rgba(255,126,182,0.12); position: relative;
+  }
+  .tape {
+    position: absolute; top: -11px; left: 50%; transform: translateX(-50%) rotate(-2deg);
+    width: 90px; height: 22px; background: rgba(255, 224, 130, 0.78);
+    border: 1px solid rgba(217,119,6,0.2);
+  }
+  .cute-btn {
+    border: 2px solid #f7a8cc; background: #fff; color: var(--ink);
+    padding: 8px 15px; border-radius: 999px; font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .cute-btn:hover, .cute-btn.active { background: var(--pink); color: #fff; border-color: var(--pink); }
+  .cute-btn.mint { background: var(--mint); border-color: #6ee7b7; color: #047857; }
+  .cute-btn.sky { background: var(--sky); border-color: #7dd3fc; color: #0369a1; }
+
+  header {
+    padding: 16px 24px; margin-bottom: 24px;
+    display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .hero {
+    padding: 28px; margin-bottom: 24px; background: linear-gradient(135deg, #fff0f6, #fff7cc, #dff4ff);
+    display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap;
+  }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+  @media (max-width: 840px) { .grid { grid-template-columns: 1fr; } }
+  .card { padding: 24px; display: flex; flex-direction: column; justify-content: space-between; }
+  .sticker-tag {
+    display: inline-block; padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800;
+    background: var(--butter); color: #92400e;
+  }
+  .memo {
+    background: #fff9fc; border: 1.5px dotted #f49ac1; border-radius: 16px;
+    padding: 12px; font-size: 12.5px; white-space: pre-wrap; max-height: 92px; overflow: hidden; margin: 12px 0;
+  }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--pink); color: #fff; padding: 11px 22px; border-radius: 999px;
+    font-size: 13px; font-weight: 800; opacity: 0; transition: .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="diary-card">
+      <div style="font-size:21px;font-weight:900;color:#db2777;">🎀 AI-Pick 마카롱 다이어리</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;" id="nav">
+        <button class="cute-btn active" onclick="setTab('board', this)">🍰 프롬프트</button>
+        <button class="cute-btn" onclick="setTab('rank', this)">👑 인기 랭킹</button>
+        <button class="cute-btn" onclick="setTab('guide', this)">🧸 초보 가이드</button>
+        <button class="cute-btn" onclick="setTab('admin', this)">💌 관리자</button>
+      </div>
+      <button class="cute-btn mint" onclick="toast('💌 대리 실행 요청 카드가 접수되었어요!')">⚡ 대리실행 신청</button>
+    </header>
+
+    <section class="diary-card hero">
+      <div class="tape"></div>
+      <div>
+        <span class="sticker-tag">STYLE 29 · PASTEL MACARON STICKER DIARY</span>
+        <h1 style="font-size:28px;font-weight:900;margin:8px 0;">다이어리 꾸미듯 즐기는 AI 프롬프트 스크랩북 🍓</h1>
+        <p style="font-size:14px;color:var(--muted);">마음에 드는 프롬프트와 결과물에 하트를 누르고 내 보관함 스티커북에 모아보세요!</p>
+      </div>
+      <input id="q" placeholder="🔍 핑크 다이어리 검색..." style="border:2px solid #f5b6d2;background:#fff;border-radius:999px;padding:10px 18px;font-size:13.5px;width:260px;outline:none;" />
+    </section>
+
+    <div id="cats" style="display:flex;gap:8px;margin-bottom:22px;flex-wrap:wrap;"></div>
+    <main class="grid" id="grid"></main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    let cat = 'all', tab = 'board';
+    function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2100); }
+    function setTab(t, btn) { tab = t; document.querySelectorAll('#nav button').forEach(b => b.classList.remove('active')); btn.classList.add('active'); render(); }
+    function render() {
+      document.getElementById('cats').innerHTML = D.categories.map(c => `<button class="cute-btn ${cat===c.id&&tab==='board'?'active':''}" onclick="cat='${c.id}';tab='board';render()">${c.label} (${c.count})</button>`).join('');
+      const g = document.getElementById('grid');
+      if (tab === 'guide') {
+        g.innerHTML = D.guides.map(x => `<div class="diary-card card"><div class="tape"></div><div><span class="sticker-tag">GUIDE ${x.step}</span><h3 style="margin:8px 0;">${x.title}</h3><p style="font-size:13px;color:var(--muted);">${x.desc}</p></div><div class="memo">${x.example}</div></div>`).join('');
+        return;
+      }
+      if (tab === 'admin') {
+        g.innerHTML = `<div class="diary-card card"><h3>⚡ 대리 실행 요청 (${D.admin.stats.pendingProxy})</h3>${D.admin.proxyRequests.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1.5px dotted #f5b6d2;font-size:13px;"><span>${r.promptTitle} (${r.requester})</span><button class="cute-btn mint" style="padding:5px 11px;font-size:12px;" onclick="toast('${r.id} 결과물 회신 완료!')">회신</button></div>`).join('')}</div>
+        <div class="diary-card card"><h3>🚨 신고 게시물 (${D.admin.stats.pendingReports})</h3>${D.admin.reports.map(r => `<div style="display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1.5px dotted #f5b6d2;font-size:13px;"><span>${r.targetTitle} [${r.reason}]</span><button class="cute-btn active" style="padding:5px 11px;font-size:12px;" onclick="toast('${r.id} 블라인드!')">가리기</button></div>`).join('')}</div>`;
+        return;
+      }
+      const q = document.getElementById('q').value.toLowerCase();
+      let list = D.prompts.filter(p => (cat==='all'||p.category===cat) && (!q||(p.title+p.promptText).toLowerCase().includes(q)));
+      if (tab === 'rank') list.sort((a,b)=>b.rating-a.rating);
+      g.innerHTML = list.map((p,i) => `
+        <article class="diary-card card">
+          <div class="tape" style="background:${['rgba(255,224,130,0.8)','rgba(186,230,253,0.8)','rgba(167,243,208,0.8)','rgba(251,207,232,0.8)'][i%4]};"></div>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="sticker-tag">${tab==='rank'?'👑 #'+(i+1)+' ':''}${p.category} · ${p.model}</span>
+              <strong style="color:#ec4899;">💖 ${p.rating}</strong>
+            </div>
+            <h3 style="font-size:17.5px;line-height:1.4;">${p.title}</h3>
+            <div class="memo">${p.promptText}</div>
+            ${p.outputVisual
+              ? `<div style="height:90px;border-radius:16px;padding:12px;margin-bottom:12px;background:${p.outputVisual.gradient};color:${p.outputType==='media'?'#fff':'#4a3748'};display:flex;flex-direction:column;justify-content:space-between;">
+                   <small style="font-weight:800;">${p.outputVisual.label}</small><strong>${p.outputVisual.caption}</strong>
+                 </div>`
+              : `<div class="memo" style="background:${p.hasOutput?'var(--mint)':'var(--butter)'};border-style:solid;">${p.outputContent}</div>`}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span style="font-size:12px;color:var(--muted);">🌷 ${p.author} · 🔖 ${p.bookmarks}</span>
+            <div style="display:flex;gap:6px;">
+              <button class="cute-btn sky" style="padding:5px 11px;font-size:12px;" onclick="navigator.clipboard?.writeText(D.prompts.find(x=>x.id===${p.id}).promptText);toast('프롬프트 복사 완료 🎀')">복사</button>
+              <button class="cute-btn ${p.hasOutput?'active':'mint'}" style="padding:5px 11px;font-size:12px;" onclick="toast('${p.hasOutput?'스크랩북에 쏙 저장!':'대리 실행 신청 완료!'}')">${p.hasOutput?'스크랩 💖':'⚡ 대리실행'}</button>
+            </div>
+          </div>
+        </article>`).join('');
+    }
+    document.getElementById('q').addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>

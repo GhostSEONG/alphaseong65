@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>12. Luxury Noir & Champagne Gold — AI-Pick</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --bg: #0a0908;
+    --surface: #141210;
+    --gold: #d4af37;
+    --gold-soft: rgba(212, 175, 55, 0.28);
+    --champagne: #f3e5ab;
+    --ivory: #f5f0e6;
+    --muted: #9a9082;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--ivory);
+    font-family: 'Pretendard', sans-serif;
+    background-image: radial-gradient(circle at 50% 0%, rgba(212,175,55,0.12), transparent 55%);
+    min-height: 100vh;
+  }
+  .serif { font-family: 'Cormorant Garamond', 'Noto Serif KR', serif; }
+
+  header {
+    border-bottom: 1px solid var(--gold-soft);
+    background: rgba(10,9,8,0.88); backdrop-filter: blur(14px);
+    position: sticky; top: 0; z-index: 40;
+  }
+  .h-in {
+    max-width: 1260px; margin: 0 auto; padding: 18px 28px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .brand { font-size: 28px; letter-spacing: 0.16em; color: var(--gold); font-weight: 700; }
+  nav { display: flex; gap: 26px; flex-wrap: wrap; }
+  nav button {
+    background: none; border: none; color: var(--muted); font-size: 12px; letter-spacing: 0.16em;
+    text-transform: uppercase; cursor: pointer; padding-bottom: 4px;
+    border-bottom: 1px solid transparent; transition: .2s;
+  }
+  nav button.active, nav button:hover { color: var(--champagne); border-color: var(--gold); }
+  .gold-btn {
+    border: 1px solid var(--gold); background: transparent; color: var(--champagne);
+    padding: 9px 20px; font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase;
+    cursor: pointer; transition: .2s;
+  }
+  .gold-btn:hover, .gold-btn.fill { background: var(--gold); color: #0a0908; font-weight: 700; }
+
+  .hero {
+    max-width: 1260px; margin: 0 auto; padding: 54px 28px 40px; text-align: center;
+    border-bottom: 1px solid var(--gold-soft);
+  }
+  .eyebrow { color: var(--gold); font-size: 11px; letter-spacing: 0.28em; margin-bottom: 14px; }
+  .hero h1 { font-size: 46px; font-weight: 700; line-height: 1.25; margin-bottom: 14px; color: var(--ivory); }
+  .hero p { color: var(--muted); font-size: 15px; max-width: 620px; margin: 0 auto 26px; }
+  .lux-search {
+    max-width: 480px; margin: 0 auto; border-bottom: 1px solid var(--gold);
+    display: flex; align-items: center; padding-bottom: 8px;
+  }
+  .lux-search input {
+    flex: 1; background: transparent; border: none; outline: none; color: var(--ivory);
+    font-size: 14px; text-align: center;
+  }
+
+  .wrap { max-width: 1260px; margin: 34px auto 70px; padding: 0 28px; }
+  .cats { display: flex; justify-content: center; gap: 14px; margin-bottom: 34px; flex-wrap: wrap; }
+  .cat {
+    border: 1px solid var(--gold-soft); background: var(--surface); color: var(--muted);
+    padding: 8px 18px; font-size: 12.5px; letter-spacing: 0.08em; cursor: pointer;
+  }
+  .cat.active { border-color: var(--gold); color: var(--champagne); background: rgba(212,175,55,0.1); }
+
+  .salon-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px; }
+  @media (max-width: 860px) { .salon-grid { grid-template-columns: 1fr; } }
+  .salon-card {
+    background: var(--surface); border: 1px solid var(--gold-soft); padding: 28px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; transition: border-color .25s;
+  }
+  .salon-card:hover { border-color: var(--gold); }
+  .card-top { display: flex; justify-content: space-between; font-size: 11.5px; letter-spacing: 0.12em; color: var(--gold); margin-bottom: 14px; }
+  .salon-card h3 { font-size: 22px; line-height: 1.4; margin-bottom: 14px; font-weight: 700; }
+  .lux-quote {
+    border-left: 1px solid var(--gold); padding: 10px 16px; background: rgba(255,255,255,0.02);
+    font-size: 12.5px; color: #cbc3b6; white-space: pre-wrap; max-height: 98px; overflow: hidden; margin-bottom: 14px;
+  }
+  .lux-out {
+    border: 1px solid rgba(255,255,255,0.08); padding: 14px; font-size: 12.5px;
+    color: var(--champagne); background: rgba(212,175,55,0.04); margin-bottom: 18px; white-space: pre-wrap;
+  }
+  .card-foot {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    border-top: 1px solid var(--gold-soft); padding-top: 14px; font-size: 12px; color: var(--muted); flex-wrap: wrap;
+  }
+
+  .toast {
+    position: fixed; bottom: 26px; left: 50%; transform: translateX(-50%);
+    background: var(--surface); border: 1px solid var(--gold); color: var(--champagne);
+    padding: 11px 24px; font-size: 12.5px; letter-spacing: 0.06em; opacity: 0; transition: .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="h-in">
+      <div class="brand serif">AI-PICK</div>
+      <nav id="nav">
+        <button class="active" onclick="setTab('salon', this)">COLLECTION</button>
+        <button onclick="setTab('rank', this)">LAUREATES</button>
+        <button onclick="setTab('guide', this)">ATELIER GUIDE</button>
+        <button onclick="setTab('admin', this)">CONCIERGE (ADMIN)</button>
+      </nav>
+      <button class="gold-btn fill" onclick="toast('프라이빗 대리 실행 컨시어지에 접수되었습니다.')">CONCIERGE EXEC</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="eyebrow">STYLE 12 · LUXURY NOIR & CHAMPAGNE GOLD</div>
+    <h1 class="serif">Curated Prompts, Verified Masterpieces.</h1>
+    <p>엄선된 크리에이터의 AI 프롬프트와 검증된 실행 결과물을 프라이빗 살롱처럼 감상하고 소장하세요.</p>
+    <div class="lux-search">
+      <input id="q" placeholder="검색어를 입력하세요 — 모델, 카테고리, 크리에이터" />
+    </div>
+  </section>
+
+  <main class="wrap">
+    <div class="cats" id="cats"></div>
+    <div class="salon-grid" id="grid"></div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    let cat = 'all', tab = 'salon';
+    function toast(m) {
+      const t = document.getElementById('toast');
+      t.textContent = m; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+    function setTab(t, btn) {
+      tab = t;
+      document.querySelectorAll('#nav button').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      render();
+    }
+    function render() {
+      document.getElementById('cats').innerHTML = D.categories.map(c => `
+        <button class="cat ${cat===c.id&&tab==='salon'?'active':''}" onclick="cat='${c.id}';tab='salon';render()">${c.label} · ${c.count}</button>
+      `).join('');
+
+      const g = document.getElementById('grid');
+      if (tab === 'guide') {
+        g.innerHTML = D.guides.map(x => `
+          <div class="salon-card">
+            <div><div class="card-top"><span>ATELIER CHAPTER ${x.step}</span><span>GUIDE</span></div>
+            <h3 class="serif">${x.title}</h3>
+            <p style="font-size:13.5px;color:var(--muted);margin-bottom:14px;">${x.desc}</p></div>
+            <div class="lux-out" style="margin:0;">${x.example}</div>
+          </div>`).join('');
+        return;
+      }
+      if (tab === 'admin') {
+        g.innerHTML = `
+          <div class="salon-card">
+            <div class="card-top"><span>CONCIERGE QUEUE</span><span>${D.admin.stats.pendingProxy} REQUESTS</span></div>
+            <h3 class="serif">프롬프트 대리 실행 컨시어지</h3>
+            ${D.admin.proxyRequests.map(r => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--gold-soft);font-size:13px;">
+                <div><strong>${r.promptTitle}</strong><br/><small style="color:var(--muted);">${r.id} · ${r.model} · ${r.requester}</small></div>
+                <button class="gold-btn" onclick="toast('${r.id} 결과물 회신 완료')">DELIVER</button>
+              </div>`).join('')}
+          </div>
+          <div class="salon-card">
+            <div class="card-top"><span>MODERATION</span><span>${D.admin.stats.pendingReports} OPEN</span></div>
+            <h3 class="serif">신고 게시물 심사</h3>
+            ${D.admin.reports.map(r => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--gold-soft);font-size:13px;">
+                <div><strong>${r.targetTitle}</strong><br/><small style="color:var(--gold);">${r.reason}</small></div>
+                <button class="gold-btn" onclick="toast('${r.id} 블라인드 조치 완료')">ARCHIVE</button>
+              </div>`).join('')}
+          </div>`;
+        return;
+      }
+
+      const q = document.getElementById('q').value.toLowerCase();
+      let list = D.prompts.filter(p => (cat==='all'||p.category===cat) && (!q||(p.title+p.promptText+p.model).toLowerCase().includes(q)));
+      if (tab === 'rank') list.sort((a,b)=>b.rating-a.rating);
+
+      g.innerHTML = list.map((p,i) => `
+        <article class="salon-card">
+          <div>
+            <div class="card-top">
+              <span>${tab==='rank'?'NO. 0'+(i+1)+' · ':''}${p.category} · ${p.model}</span>
+              <span>★ ${p.rating} (${p.ratingCount})</span>
+            </div>
+            <h3 class="serif">${p.title}</h3>
+            <div class="lux-quote">${p.promptText}</div>
+            ${p.outputVisual
+              ? `<div style="height:105px;padding:14px;margin-bottom:16px;background:${p.outputVisual.gradient};color:${p.outputType==='media'?'#fff':'#0a0908'};display:flex;flex-direction:column;justify-content:space-between;">
+                   <span style="font-size:10px;letter-spacing:0.14em;font-weight:800;">${p.outputVisual.label}</span>
+                   <strong>${p.outputVisual.caption}</strong>
+                 </div>`
+              : `<div class="lux-out">${p.hasOutput ? '✦ ' + p.outputTitle + '\n' : '✧ 대리 실행 컨시어지 가능\n'}${p.outputContent}</div>`}
+          </div>
+          <div class="card-foot">
+            <span>CURATED BY <strong style="color:var(--ivory);">${p.author}</strong></span>
+            <div style="display:flex;gap:8px;">
+              <button class="gold-btn" style="padding:6px 12px;" onclick="navigator.clipboard?.writeText(D.prompts.find(x=>x.id===${p.id}).promptText);toast('프롬프트가 복사되었습니다.')">COPY</button>
+              <button class="gold-btn fill" style="padding:6px 12px;" onclick="toast('${p.hasOutput?'프라이빗 보관함에 소장되었습니다.':'대리 실행 컨시어지 요청 완료!'}')">${p.hasOutput?'COLLECT':'CONCIERGE'}</button>
+            </div>
+          </div>
+        </article>`).join('');
+    }
+    document.getElementById('q').addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>

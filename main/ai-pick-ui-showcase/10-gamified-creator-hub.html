@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>10. Gamified Creator Hub — AI-Pick</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --bg: #111022;
+    --rail: #0b0a18;
+    --panel: #1b1936;
+    --card: #232046;
+    --border: rgba(167, 139, 250, 0.22);
+    --text: #f5f3ff;
+    --muted: #a5a3c8;
+    --purple: #8b5cf6;
+    --gold: #fbbf24;
+    --mint: #34d399;
+    --pink: #f472b6;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Pretendard', sans-serif; background: var(--bg); color: var(--text);
+    display: grid; grid-template-columns: 74px 250px 1fr 290px; min-height: 100vh;
+  }
+  @media (max-width: 1180px) { body { grid-template-columns: 64px 1fr; } .channel-col, .right-col { display: none; } }
+
+  /* Left Discord-like Rail */
+  .rail {
+    background: var(--rail); border-right: 1px solid var(--border);
+    padding: 16px 0; display: flex; flex-direction: column; align-items: center; gap: 12px;
+  }
+  .rail-icon {
+    width: 46px; height: 46px; border-radius: 16px; background: var(--card); border: 1px solid var(--border);
+    color: #fff; font-size: 18px; display: grid; place-items: center; cursor: pointer; transition: .18s;
+  }
+  .rail-icon.active, .rail-icon:hover {
+    background: linear-gradient(135deg, var(--purple), var(--pink));
+    border-radius: 12px; box-shadow: 0 0 18px rgba(139,92,246,0.45);
+  }
+
+  /* Channel Sidebar */
+  .channel-col {
+    background: var(--panel); border-right: 1px solid var(--border);
+    padding: 18px 14px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .ch-title { font-size: 11px; font-weight: 800; color: var(--muted); letter-spacing: 0.08em; margin: 14px 8px 6px; }
+  .ch-btn {
+    width: 100%; border: none; background: transparent; color: var(--muted);
+    padding: 9px 10px; border-radius: 10px; font-size: 13.5px; font-weight: 600;
+    display: flex; justify-content: space-between; cursor: pointer; text-align: left;
+  }
+  .ch-btn:hover, .ch-btn.active { background: rgba(139,92,246,0.22); color: #fff; }
+  .xp-box {
+    background: linear-gradient(135deg, rgba(139,92,246,0.28), rgba(244,114,182,0.2));
+    border: 1px solid var(--border); border-radius: 16px; padding: 14px;
+  }
+  .xp-bar { height: 8px; background: rgba(0,0,0,0.35); border-radius: 99px; overflow: hidden; margin: 8px 0; }
+  .xp-fill { width: 74%; height: 100%; background: linear-gradient(90deg, var(--gold), var(--pink)); }
+
+  /* Center Hub */
+  .main { padding: 24px 28px; overflow-y: auto; }
+  .podium {
+    background: linear-gradient(135deg, #2e1065 0%, #312e81 55%, #4c1d95 100%);
+    border: 1px solid rgba(251,191,36,0.35); border-radius: 22px; padding: 22px 24px;
+    margin-bottom: 22px;
+  }
+  .podium-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 14px; }
+  @media (max-width: 720px) { .podium-grid { grid-template-columns: 1fr; } }
+  .pod-card {
+    background: rgba(17,16,34,0.62); border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 16px; padding: 14px;
+  }
+  .pod-card.first { border-color: var(--gold); box-shadow: 0 0 22px rgba(251,191,36,0.18); }
+
+  .feed-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 820px) { .feed-grid { grid-template-columns: 1fr; } }
+  .g-card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+    padding: 18px; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .tier {
+    font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px;
+    background: rgba(251,191,36,0.18); color: var(--gold); border: 1px solid rgba(251,191,36,0.4);
+  }
+  .tier.mint { background: rgba(52,211,153,0.16); color: var(--mint); border-color: rgba(52,211,153,0.4); }
+  .g-code {
+    background: rgba(11,10,24,0.8); border-radius: 12px; padding: 11px;
+    font-family: ui-monospace, monospace; font-size: 11.5px; color: #c4b5fd;
+    white-space: pre-wrap; max-height: 86px; overflow: hidden; margin: 10px 0;
+  }
+  .g-btn {
+    border: none; border-radius: 10px; padding: 7px 12px; font-size: 12px; font-weight: 700;
+    cursor: pointer; background: rgba(255,255,255,0.08); color: #fff;
+  }
+  .g-btn:hover { background: var(--purple); }
+  .g-btn.gold { background: linear-gradient(135deg, var(--gold), #f59e0b); color: #111022; }
+
+  /* Right Quests & Tickets */
+  .right-col {
+    background: var(--panel); border-left: 1px solid var(--border); padding: 20px 16px;
+  }
+  .quest {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px; margin-bottom: 10px; font-size: 12.5px;
+  }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: linear-gradient(135deg, var(--purple), var(--pink)); color: #fff;
+    padding: 11px 22px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    opacity: 0; transition: .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <aside class="rail">
+    <div class="rail-icon active" title="프롬프트 허브" onclick="setSection('hub', this)">⚡</div>
+    <div class="rail-icon" title="시즌 랭킹" onclick="setSection('rank', this)">🏆</div>
+    <div class="rail-icon" title="초보 퀘스트 가이드" onclick="setSection('guide', this)">📚</div>
+    <div class="rail-icon" title="관리자 대시보드" onclick="setSection('admin', this)">🛡️</div>
+  </aside>
+
+  <aside class="channel-col">
+    <div>
+      <div style="font-size:19px;font-weight:900;padding:4px 8px;">AI-Pick <span style="color:var(--gold);">ARENA</span></div>
+      <div style="font-size:11px;color:var(--muted);padding:0 8px 10px;">STYLE 10 · GAMIFIED CREATOR HUB</div>
+
+      <div class="ch-title">CATEGORY CHANNELS</div>
+      <div id="catBtns"></div>
+
+      <div class="ch-title">COMMUNITY</div>
+      <button class="ch-btn" onclick="toast('📢 12월 프롬프트 어워즈 상금 300만원!')"><span># 공지·이벤트</span><span style="color:var(--pink);">NEW</span></button>
+      <button class="ch-btn" onclick="toast('보관함: 즐겨찾기 5건 · 팔로우 3명')"><span># 내 보관함</span><span>5</span></button>
+    </div>
+
+    <div class="xp-box">
+      <div style="display:flex;justify-content:space-between;font-size:12px;font-weight:800;">
+        <span>LV.12 PRO PICKER</span><span style="color:var(--gold);">1,480 XP</span>
+      </div>
+      <div class="xp-bar"><div class="xp-fill"></div></div>
+      <div style="font-size:11px;color:var(--muted);">프롬프트 + 결과물 등록 시 +150 XP</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <section class="podium">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <span class="tier">SEASON 12 LEADERBOARD</span>
+          <h1 style="font-size:24px;margin-top:6px;">크리에이터 별점 랭킹 포디움 🏆</h1>
+        </div>
+        <button class="g-btn gold" onclick="toast('새 프롬프트 도전! +150 XP 보상 대기')">+ 프롬프트 출품하기</button>
+      </div>
+      <div class="podium-grid" id="podiumGrid"></div>
+    </section>
+
+    <div id="centerFeed" class="feed-grid"></div>
+  </main>
+
+  <aside class="right-col">
+    <h4 style="font-size:13.5px;margin-bottom:12px;">🎯 초보자 가이드 퀘스트</h4>
+    <div id="questList"></div>
+
+    <div class="quest" style="margin-top:16px;border-color:rgba(251,191,36,0.45);background:rgba(251,191,36,0.08);">
+      <strong style="color:var(--gold);display:block;margin-bottom:4px;">🎫 대리 실행 티켓 (보유 3장)</strong>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:10px;">결과물이 없는 프롬프트는 티켓을 써서 관리자에게 대리 실행을 요청하세요!</p>
+      <button class="g-btn gold" style="width:100%;" onclick="toast('🎫 대리 실행 티켓 1장 사용 — 관리자 큐 접수 완료!')">티켓으로 대리 실행 신청</button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast"></div>
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    let cat = 'all', section = 'hub';
+
+    function toast(m) {
+      const t = document.getElementById('toast');
+      t.textContent = m; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+    function setSection(s, el) {
+      section = s;
+      document.querySelectorAll('.rail-icon').forEach(x => x.classList.remove('active'));
+      el.classList.add('active');
+      render();
+    }
+
+    function render() {
+      document.getElementById('catBtns').innerHTML = D.categories.map(c => `
+        <button class="ch-btn ${cat===c.id&&section==='hub'?'active':''}" onclick="cat='${c.id}';section='hub';render()">
+          <span># ${c.label}</span><span>${c.count}</span>
+        </button>`).join('');
+
+      const top3 = [...D.prompts].sort((a,b)=>b.rating-a.rating).slice(0,3);
+      document.getElementById('podiumGrid').innerHTML = top3.map((p, i) => `
+        <div class="pod-card ${i===0?'first':''}">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+            <strong style="color:${i===0?'var(--gold)':'#c4b5fd'};">${['🥇 1ST','🥈 2ND','🥉 3RD'][i]}</strong>
+            <span style="font-size:12px;font-weight:800;color:var(--gold);">★ ${p.rating}</span>
+          </div>
+          <div style="font-size:13.5px;font-weight:700;margin-bottom:4px;">${p.author} <small style="color:var(--muted);">(${p.authorBadge})</small></div>
+          <div style="font-size:12px;color:var(--muted);">${p.title.slice(0,32)}...</div>
+        </div>`).join('');
+
+      document.getElementById('questList').innerHTML = D.guides.slice(0,3).map(g => `
+        <div class="quest">
+          <div style="color:var(--mint);font-weight:800;font-size:11px;margin-bottom:3px;">QUEST ${g.step} · +50 XP</div>
+          <strong>${g.title}</strong>
+          <div style="color:var(--muted);font-size:11.5px;margin-top:4px;">${g.desc}</div>
+        </div>`).join('');
+
+      const feed = document.getElementById('centerFeed');
+      if (section === 'guide') {
+        feed.innerHTML = D.guides.map(g => `
+          <div class="g-card">
+            <span class="tier mint">QUEST GUIDE ${g.step}</span>
+            <h3 style="margin:10px 0 6px;">${g.title}</h3>
+            <p style="font-size:13px;color:var(--muted);">${g.desc}</p>
+            <div class="g-code">${g.example}</div>
+          </div>`).join('');
+        return;
+      }
+      if (section === 'admin') {
+        feed.innerHTML = `
+          <div class="g-card">
+            <span class="tier">ADMIN · 대리 실행 티켓 처리</span>
+            <h3 style="margin:10px 0;">요청 대기열 (${D.admin.stats.pendingProxy}건)</h3>
+            ${D.admin.proxyRequests.map(r => `
+              <div style="padding:9px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+                <div><strong>${r.promptTitle}</strong><br/><small style="color:var(--muted);">${r.requester} · ${r.model}</small></div>
+                <button class="g-btn gold" onclick="toast('${r.id} 결과물 회신 완료 (+20 Admin XP)')">회신</button>
+              </div>`).join('')}
+          </div>
+          <div class="g-card">
+            <span class="tier" style="color:var(--pink);border-color:var(--pink);">ADMIN · 신고 필터링</span>
+            <h3 style="margin:10px 0;">신고 게시물 (${D.admin.stats.pendingReports}건)</h3>
+            ${D.admin.reports.map(r => `
+              <div style="padding:9px 0;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;font-size:12.5px;">
+                <div><strong>${r.targetTitle}</strong><br/><small style="color:var(--pink);">${r.reason}</small></div>
+                <button class="g-btn" onclick="toast('${r.id} 블라인드 처리됨')">블라인드</button>
+              </div>`).join('')}
+          </div>`;
+        return;
+      }
+
+      let items = D.prompts.filter(p => cat==='all' || p.category===cat);
+      if (section === 'rank') items.sort((a,b)=>b.rating-a.rating);
+
+      feed.innerHTML = items.map(p => `
+        <article class="g-card">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span class="tier ${p.hasOutput?'mint':''}">${p.category} · ${p.model}</span>
+              <strong style="color:var(--gold);font-size:13.5px;">★ ${p.rating}</strong>
+            </div>
+            <h3 style="font-size:16px;line-height:1.4;margin-bottom:8px;">${p.title}</h3>
+            <div class="g-code">${p.promptText}</div>
+            ${p.outputVisual
+              ? `<div style="height:86px;border-radius:12px;padding:10px 12px;margin-bottom:12px;display:flex;flex-direction:column;justify-content:space-between;background:${p.outputVisual.gradient};color:${p.outputType==='media'?'#fff':'#111022'};">
+                   <span style="font-size:10px;font-weight:800;">${p.outputVisual.label}</span>
+                   <strong style="font-size:12px;">${p.outputVisual.caption}</strong>
+                 </div>`
+              : `<div style="font-size:12px;color:${p.hasOutput?'var(--mint)':'var(--gold)'};margin-bottom:12px;">${p.hasOutput?'✓ '+p.outputTitle:'🎫 결과물 미등록 · 티켓으로 대리 실행 가능'}</div>`}
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;">
+            <span style="font-size:12px;color:var(--muted);">${p.author} · ${p.authorBadge}</span>
+            <div style="display:flex;gap:6px;">
+              <button class="g-btn" onclick="navigator.clipboard?.writeText(D.prompts.find(x=>x.id===${p.id}).promptText);toast('프롬프트 복사 완료! (+5 XP)')">복사</button>
+              <button class="g-btn" onclick="toast('보관함 저장 완료!')">🔖 ${p.bookmarks}</button>
+              ${!p.hasOutput?`<button class="g-btn gold" onclick="toast('🎫 대리 실행 요청 완료!')">🎫 대리실행</button>`:''}
+            </div>
+          </div>
+        </article>`).join('');
+    }
+    render();
+  </script>
+</body>
+</html>

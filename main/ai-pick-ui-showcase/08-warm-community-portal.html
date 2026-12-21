@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>08. Warm Community Portal — AI-Pick</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --bg: #fdfaf6;
+    --card: #ffffff;
+    --border: #f0e6da;
+    --ink: #292524;
+    --muted: #78716c;
+    --coral: #ff6f3c;
+    --coral-soft: #fff1eb;
+    --mint: #14b8a6;
+    --mint-soft: #f0fdfa;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Pretendard', sans-serif; background: var(--bg); color: var(--ink); }
+
+  header {
+    background: #fff; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 40;
+  }
+  .h-wrap {
+    max-width: 1120px; margin: 0 auto; padding: 0 20px; height: 64px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px;
+  }
+  .brand { font-size: 20px; font-weight: 900; color: var(--coral); display: flex; align-items: center; gap: 7px; }
+  .search {
+    flex: 1; max-width: 380px; background: #f5f0ea; border-radius: 12px;
+    padding: 9px 14px; display: flex; align-items: center; gap: 8px;
+  }
+  .search input { border: none; background: transparent; outline: none; flex: 1; font-size: 13.5px; }
+  .c-btn {
+    border: none; border-radius: 12px; padding: 9px 15px; font-size: 13px; font-weight: 700;
+    cursor: pointer; background: var(--coral); color: #fff;
+  }
+  .c-btn.soft { background: var(--coral-soft); color: var(--coral); }
+  .c-btn.mint { background: var(--mint-soft); color: #0f766e; }
+
+  .wrap { max-width: 1120px; margin: 22px auto 64px; padding: 0 20px; }
+
+  /* Beginner Welcome Banner (PPT 진입장벽 완화 특화) */
+  .welcome-banner {
+    background: linear-gradient(120deg, #fff1eb 0%, #fef3c7 55%, #f0fdfa 100%);
+    border: 1px solid #fed7aa; border-radius: 22px; padding: 24px 28px;
+    display: flex; align-items: center; justify-content: space-between; gap: 20px;
+    margin-bottom: 22px; flex-wrap: wrap;
+  }
+  .welcome-banner h1 { font-size: 24px; font-weight: 800; margin-bottom: 6px; }
+  .welcome-banner p { font-size: 14px; color: #57534e; }
+
+  /* Creator Follow Strip */
+  .creator-strip {
+    background: #fff; border: 1px solid var(--border); border-radius: 18px;
+    padding: 16px 20px; margin-bottom: 22px;
+  }
+  .creators { display: flex; gap: 12px; overflow-x: auto; padding-top: 10px; }
+  .creator-chip {
+    min-width: 185px; background: var(--bg); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .ava {
+    width: 36px; height: 36px; border-radius: 50%; background: var(--coral-soft); color: var(--coral);
+    display: grid; place-items: center; font-weight: 800; flex-shrink: 0;
+  }
+
+  .layout { display: grid; grid-template-columns: 1fr 310px; gap: 22px; align-items: start; }
+  @media (max-width: 920px) { .layout { grid-template-columns: 1fr; } }
+
+  .tabs { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; }
+  .tab {
+    border: 1px solid var(--border); background: #fff; padding: 8px 15px; border-radius: 999px;
+    font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer;
+  }
+  .tab.active { background: var(--coral); color: #fff; border-color: var(--coral); }
+
+  .post {
+    background: #fff; border: 1px solid var(--border); border-radius: 20px;
+    padding: 20px; margin-bottom: 14px;
+  }
+  .post-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .post-user { display: flex; align-items: center; gap: 10px; }
+  .post h3 { font-size: 17px; font-weight: 800; margin-bottom: 10px; }
+  .bubble-prompt {
+    background: #faf7f2; border: 1px solid var(--border); border-radius: 14px;
+    padding: 13px; font-size: 12.5px; color: #44403c; white-space: pre-wrap; margin-bottom: 10px;
+  }
+  .bubble-output {
+    background: var(--mint-soft); border: 1px solid #99f6e4; border-radius: 14px;
+    padding: 13px; font-size: 12.5px; color: #115e59; white-space: pre-wrap; margin-bottom: 12px;
+  }
+  .bubble-output.pending { background: var(--coral-soft); border-color: #fdba74; color: #9a3412; }
+  .post-actions {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding-top: 10px; border-top: 1px solid #f5f0ea;
+  }
+  .react {
+    border: 1px solid var(--border); background: #fff; padding: 6px 12px; border-radius: 999px;
+    font-size: 12px; font-weight: 700; color: #57534e; cursor: pointer;
+  }
+  .react:hover { background: var(--coral-soft); color: var(--coral); border-color: #fdba74; }
+
+  .side-card {
+    background: #fff; border: 1px solid var(--border); border-radius: 20px; padding: 18px; margin-bottom: 16px;
+  }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: #292524; color: #fff; padding: 11px 20px; border-radius: 999px;
+    font-size: 13px; font-weight: 600; opacity: 0; transition: .2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <header>
+    <div class="h-wrap">
+      <div class="brand">🍊 AI-Pick 커뮤니티</div>
+      <div class="search">
+        <span>🔍</span>
+        <input id="q" placeholder="초보자도 바로 쓰는 프롬프트 검색..." />
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="c-btn soft" onclick="toggleMode('guide')">초보 가이드</button>
+        <button class="c-btn mint" onclick="toggleMode('admin')">관리자</button>
+        <button class="c-btn" onclick="toast('새 프롬프트 공유 글쓰기 열림!')">글쓰기</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="welcome-banner">
+      <div>
+        <div style="font-size:11.5px;font-weight:800;color:var(--coral);margin-bottom:4px;">STYLE 08 · WARM FRIENDLY COMMUNITY</div>
+        <h1>AI가 처음이어도 괜찮아요, 결과물 보고 고르세요 🌿</h1>
+        <p>검증된 프롬프트 작성법 가이드부터 유료 AI 대리 실행 신청까지, 누구나 쉽게 쓰는 따뜻한 커뮤니티.</p>
+      </div>
+      <div style="display:flex;gap:8px;">
+        <button class="c-btn" onclick="toast('프롬프트 대리 실행 신청서가 접수되었습니다!')">⚡ 대리 실행 부탁하기</button>
+        <button class="c-btn soft" onclick="toggleMode('guide')">3분 초보 가이드 →</button>
+      </div>
+    </section>
+
+    <section class="creator-strip">
+      <div style="font-size:13px;font-weight:800;">✨ 이번 주 인기 크리에이터 팔로우</div>
+      <div class="creators" id="creatorRow"></div>
+    </section>
+
+    <div class="layout">
+      <div>
+        <div class="tabs" id="catTabs"></div>
+        <div id="feed"></div>
+      </div>
+      <aside>
+        <div class="side-card">
+          <h4 style="font-size:14.5px;margin-bottom:12px;">🏆 이번 주 인기 프롬프트</h4>
+          <div id="rankBox"></div>
+        </div>
+        <div class="side-card" style="background:var(--mint-soft);border-color:#99f6e4;">
+          <h4 style="font-size:14.5px;color:#0f766e;margin-bottom:6px;">📢 공지 & 이벤트</h4>
+          <div id="noticeBox" style="font-size:12.5px;display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    let cat = 'all', mode = 'feed', followed = new Set(['박서연']);
+
+    function toast(m) {
+      const t = document.getElementById('toast');
+      t.textContent = m; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2200);
+    }
+    function toggleMode(m) { mode = (mode === m ? 'feed' : m); render(); }
+
+    function render() {
+      document.getElementById('creatorRow').innerHTML = D.prompts.slice(0,5).map(p => `
+        <div class="creator-chip">
+          <div style="display:flex;align-items:center;gap:9px;">
+            <div class="ava">${p.author[0]}</div>
+            <div><strong style="font-size:13px;">${p.author}</strong><div style="font-size:11px;color:var(--muted);">★ ${p.rating} · ${p.category}</div></div>
+          </div>
+          <button class="react" onclick="followed.has('${p.author}')?followed.delete('${p.author}'):followed.add('${p.author}');render();toast('${p.author} 팔로우 상태 변경')">${followed.has(p.author)?'팔로잉':'+팔로우'}</button>
+        </div>`).join('');
+
+      document.getElementById('catTabs').innerHTML = D.categories.map(c => `
+        <button class="tab ${mode==='feed'&&cat===c.id?'active':''}" onclick="cat='${c.id}';mode='feed';render()">${c.label}</button>
+      `).join('');
+
+      const feed = document.getElementById('feed');
+      if (mode === 'guide') {
+        feed.innerHTML = D.guides.map(g => `
+          <div class="post">
+            <span style="font-size:12px;font-weight:800;color:var(--coral);">초보 가이드 STEP ${g.step}</span>
+            <h3 style="margin-top:4px;">${g.title}</h3>
+            <p style="font-size:13.5px;color:var(--muted);margin-bottom:10px;">${g.desc}</p>
+            <div class="bubble-output">${g.example}</div>
+          </div>`).join('');
+      } else if (mode === 'admin') {
+        feed.innerHTML = `
+          <div class="post">
+            <h3>⚡ 관리자 · 대리 실행 요청 처리</h3>
+            ${D.admin.proxyRequests.map(r => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f5f0ea;font-size:13px;">
+                <div><strong>${r.promptTitle}</strong><br/><small style="color:var(--muted);">${r.requester} · ${r.model} (${r.status})</small></div>
+                <button class="c-btn mint" onclick="toast('${r.id} 결과물 회신 완료!')">결과물 회신</button>
+              </div>`).join('')}
+          </div>
+          <div class="post">
+            <h3>🚨 관리자 · 신고 게시물 검토</h3>
+            ${D.admin.reports.map(r => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f5f0ea;font-size:13px;">
+                <div><strong>${r.targetTitle}</strong><br/><small style="color:var(--coral);">${r.reason}</small></div>
+                <button class="c-btn soft" onclick="toast('${r.id} 블라인드 처리됨')">블라인드</button>
+              </div>`).join('')}
+          </div>`;
+      } else {
+        const q = document.getElementById('q').value.toLowerCase();
+        const items = D.prompts.filter(p => (cat==='all'||p.category===cat) && (!q||(p.title+p.promptText).toLowerCase().includes(q)));
+        feed.innerHTML = items.map(p => `
+          <article class="post">
+            <div class="post-top">
+              <div class="post-user">
+                <div class="ava">${p.author[0]}</div>
+                <div><strong style="font-size:13.5px;">${p.author}</strong> <span style="font-size:11.5px;color:var(--muted);">${p.authorBadge} · ${p.createdAt}</span></div>
+              </div>
+              <span style="font-size:12px;font-weight:700;color:var(--coral);">${p.category} · ${p.model}</span>
+            </div>
+            <h3>${p.title}</h3>
+            <div class="bubble-prompt"><strong>📝 프롬프트:</strong>\n${p.promptText}</div>
+            ${p.outputVisual
+              ? `<div style="height:110px;border-radius:14px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;justify-content:space-between;background:${p.outputVisual.gradient};color:${p.outputType==='media'?'#fff':'#292524'};">
+                   <span style="font-size:11px;font-weight:800;">${p.outputVisual.label}</span>
+                   <strong>${p.outputVisual.caption}</strong>
+                 </div>`
+              : `<div class="bubble-output ${p.hasOutput?'':'pending'}"><strong>${p.hasOutput?'✨ 실행 결과물:':'⚡ 대리 실행 가능:'}</strong>\n${p.outputContent}</div>`}
+            <div class="post-actions">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="react" onclick="toast('★ 별점 5.0을 남겼어요!')">★ ${p.rating} (${p.ratingCount})</button>
+                <button class="react" onclick="toast('내 보관함에 쏙 저장했어요!')">🔖 즐겨찾기 ${p.bookmarks}</button>
+                <button class="react" onclick="navigator.clipboard?.writeText(D.prompts.find(x=>x.id===${p.id}).promptText);toast('프롬프트가 복사되었어요!')">📋 복사</button>
+              </div>
+              <div style="display:flex;gap:6px;">
+                ${!p.hasOutput?`<button class="c-btn soft" style="padding:6px 12px;font-size:12px;" onclick="toast('관리자에게 대리 실행을 신청했어요!')">⚡ 대리실행 신청</button>`:''}
+                <button class="react" onclick="toast('신고가 접수되었어요.')">신고</button>
+              </div>
+            </div>
+          </article>`).join('');
+      }
+
+      document.getElementById('rankBox').innerHTML = [...D.prompts].sort((a,b)=>b.rating-a.rating).slice(0,5).map((p,i)=>`
+        <div style="padding:8px 0;border-bottom:1px solid #f5f0ea;font-size:13px;">
+          <strong style="color:var(--coral);margin-right:6px;">${i+1}</strong>${p.title}
+          <div style="font-size:11.5px;color:var(--muted);margin-top:2px;">★ ${p.rating} · ${p.author}</div>
+        </div>`).join('');
+
+      document.getElementById('noticeBox').innerHTML = D.notices.slice(0,3).map(n => `<div>• ${n.title}</div>`).join('');
+    }
+    document.getElementById('q').addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>25. Retro CRT Terminal CLI — AI-Pick</title>
+<style>
+  :root {
+    --bg: #040905;
+    --green: #33ff66;
+    --green-dim: #1c8c38;
+    --amber: #ffb000;
+    --red: #ff4d4d;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Malgun Gothic', monospace;
+    background: var(--bg); color: var(--green);
+    min-height: 100vh; padding: 18px; position: relative;
+    text-shadow: 0 0 6px rgba(51, 255, 102, 0.35);
+  }
+  body::after {
+    content: ""; position: fixed; inset: 0; pointer-events: none;
+    background: repeating-linear-gradient(0deg, rgba(0,0,0,0.22) 0px, rgba(0,0,0,0.22) 1px, transparent 1px, transparent 3px);
+  }
+  .crt {
+    max-width: 1260px; margin: 0 auto; border: 2px solid var(--green);
+    padding: 18px; background: rgba(6, 20, 10, 0.85);
+    box-shadow: 0 0 32px rgba(51,255,102,0.12), inset 0 0 40px rgba(51,255,102,0.06);
+  }
+  .ascii-head {
+    border-bottom: 1px dashed var(--green-dim); padding-bottom: 12px; margin-bottom: 14px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+  }
+  .t-btn {
+    background: transparent; border: 1px solid var(--green); color: var(--green);
+    padding: 5px 11px; font-family: inherit; font-size: 12px; cursor: pointer; font-weight: 700;
+  }
+  .t-btn:hover, .t-btn.active { background: var(--green); color: #040905; text-shadow: none; }
+  .t-btn.amber { border-color: var(--amber); color: var(--amber); }
+  .t-btn.amber:hover { background: var(--amber); color: #040905; }
+
+  .cli-input-bar {
+    display: flex; align-items: center; gap: 8px; border: 1px solid var(--green-dim);
+    padding: 8px 12px; margin-bottom: 16px; background: #020603;
+  }
+  .cli-input-bar input {
+    flex: 1; background: transparent; border: none; outline: none;
+    color: var(--green); font-family: inherit; font-size: 13px;
+  }
+
+  .tui-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .tui-grid { grid-template-columns: 1fr; } }
+  .pane { border: 1px solid var(--green-dim); padding: 14px; min-height: 460px; }
+  .pane-title { color: var(--amber); font-size: 12px; margin-bottom: 10px; border-bottom: 1px solid var(--green-dim); padding-bottom: 6px; }
+  .list-item {
+    padding: 8px 10px; border-bottom: 1px dotted rgba(51,255,102,0.25); cursor: pointer; font-size: 12.5px;
+    display: flex; justify-content: space-between; gap: 10px;
+  }
+  .list-item:hover, .list-item.sel { background: rgba(51,255,102,0.16); }
+  .block {
+    border: 1px dashed var(--green-dim); padding: 10px; font-size: 12px; white-space: pre-wrap;
+    margin: 8px 0 12px; background: #020603; line-height: 1.55;
+  }
+  .log { margin-top: 14px; font-size: 12px; color: var(--amber); border-top: 1px dashed var(--green-dim); padding-top: 8px; }
+</style>
+</head>
+<body>
+  <div class="crt">
+    <div class="ascii-head">
+      <div>
+        <div style="font-size:18px;font-weight:900;">┌─[ AI-PICK TERMINAL OS v2026.12 ]─[ STYLE 25 CRT CLI ]─┐</div>
+        <div style="font-size:11.5px;color:var(--green-dim);">명령어 입력 지원: all | rank | guide | admin | proxy | 텍스트 | 이미지 | 코드</div>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;" id="nav">
+        <button class="t-btn active" onclick="runCmd('all')">[1] PROMPTS</button>
+        <button class="t-btn" onclick="runCmd('rank')">[2] RANKING</button>
+        <button class="t-btn" onclick="runCmd('guide')">[3] GUIDE</button>
+        <button class="t-btn" onclick="runCmd('admin')">[4] ADMIN</button>
+        <button class="t-btn amber" onclick="runCmd('proxy')">[⚡] PROXY REQ</button>
+      </div>
+    </div>
+
+    <div class="cli-input-bar">
+      <span>root@ai-pick:~$</span>
+      <input id="cli" placeholder="명령어 또는 검색어 입력 후 Enter (예: rank, 코드, guide, admin, proxy)" />
+      <button class="t-btn" onclick="runCmd(document.getElementById('cli').value)">EXEC</button>
+    </div>
+
+    <div class="tui-grid">
+      <div class="pane" id="leftPane"></div>
+      <div class="pane" id="rightPane"></div>
+    </div>
+
+    <div class="log" id="sysLog">[SYS] READY. 8 prompts indexed | Proxy queue: 14 pending | Reports: 5 open.</div>
+  </div>
+
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    let mode = 'all', cat = 'all', selId = 101, query = '';
+
+    function log(m) { document.getElementById('sysLog').textContent = '[SYS ' + new Date().toTimeString().slice(0,8) + '] ' + m; }
+
+    function runCmd(raw) {
+      const cmd = (raw || 'all').trim();
+      if (['all','rank','guide','admin'].includes(cmd)) { mode = cmd; cat = 'all'; query = ''; log(`Switched view -> ${cmd.toUpperCase()}`); }
+      else if (cmd === 'proxy') { log('FLOW 02: 대리 실행 요청이 관리자 큐(REQ-2042)에 접수되었습니다!'); }
+      else if (['텍스트','이미지','영상·오디오','코드'].includes(cmd)) { mode = 'all'; cat = cmd; query = ''; log(`Filtered category -> ${cmd}`); }
+      else { mode = 'all'; cat = 'all'; query = cmd.toLowerCase(); log(`Search query -> "${cmd}"`); }
+      render();
+    }
+
+    function render() {
+      const L = document.getElementById('leftPane');
+      const R = document.getElementById('rightPane');
+
+      if (mode === 'guide') {
+        L.innerHTML = `<div class="pane-title">┌─ BEGINNER PROMPT MANUAL (01~04) ─┐</div>` +
+          D.guides.map(g => `<div class="block">[STEP ${g.step}] ${g.title}\n- ${g.desc}\n> ${g.example}</div>`).join('');
+        R.innerHTML = `<div class="pane-title">┌─ CORE FLOWS (PPT SLIDE 05) ─┐</div>
+          <div class="block">FLOW 01: 프롬프트 조회 -> 별점 부여 -> 즐겨찾기/팔로우\nFLOW 02: 대리 실행 신청 -> 관리자 실행 -> 결과물 회신\nFLOW 03: 사용자 신고 -> 관리자 검토 -> 블라인드/삭제</div>`;
+        return;
+      }
+      if (mode === 'admin') {
+        L.innerHTML = `<div class="pane-title">┌─ BACK-OFFICE: PROXY QUEUE (${D.admin.stats.pendingProxy}) ─┐</div>` +
+          D.admin.proxyRequests.map(r => `<div class="list-item"><span>${r.id} | ${r.promptTitle} (${r.model})</span><button class="t-btn amber" onclick="log('${r.id} 결과물 회신 완료!')">REPLY</button></div>`).join('');
+        R.innerHTML = `<div class="pane-title" style="color:var(--red);">┌─ BACK-OFFICE: REPORT LOG (${D.admin.stats.pendingReports}) ─┐</div>` +
+          D.admin.reports.map(r => `<div class="list-item"><span>${r.id} | ${r.targetTitle} [${r.reason}]</span><button class="t-btn" onclick="log('${r.id} 블라인드 조치 완료!')">BLIND</button></div>`).join('');
+        return;
+      }
+
+      let items = D.prompts.filter(p => (cat==='all'||p.category===cat) && (!query||(p.title+p.promptText+p.model).toLowerCase().includes(query)));
+      if (mode === 'rank') items.sort((a,b)=>b.rating-a.rating);
+
+      L.innerHTML = `<div class="pane-title">┌─ PROMPT INDEX (${items.length}) · [ALL/텍스트/이미지/영상·오디오/코드] ─┐</div>` +
+        `<div style="display:flex;gap:5px;flex-wrap:wrap;margin-bottom:10px;">${D.categories.map(c=>`<button class="t-btn ${cat===c.id?'active':''}" onclick="cat='${c.id}';render()">${c.label}</button>`).join('')}</div>` +
+        items.map((p,i) => `
+          <div class="list-item ${p.id===selId?'sel':''}" onclick="selId=${p.id};render()">
+            <span>${mode==='rank'?'#'+(i+1)+' ':'> '}[${p.category}] ${p.title}</span>
+            <span style="color:${p.hasOutput?'var(--green)':'var(--amber)'};white-space:nowrap;">★${p.rating} ${p.hasOutput?'[OK]':'[REQ]'}</span>
+          </div>`).join('');
+
+      const p = D.prompts.find(x => x.id === selId) || items[0] || D.prompts[0];
+      R.innerHTML = `
+        <div class="pane-title">┌─ INSPECTOR :: ID #${p.id} (${p.model}) ─┐</div>
+        <div style="font-size:14px;font-weight:700;margin-bottom:6px;">${p.title}</div>
+        <div style="font-size:11.5px;color:var(--amber);margin-bottom:10px;">AUTHOR: ${p.author} (${p.authorHandle}) | RATING: ★${p.rating} | SAVED: ${p.bookmarks}</div>
+        <div style="font-size:11.5px;">[PROMPT_INPUT]</div>
+        <div class="block">${p.promptText}</div>
+        <div style="font-size:11.5px;color:${p.hasOutput?'var(--green)':'var(--amber)'};">[EXECUTION_OUTPUT :: ${p.outputTitle}]</div>
+        <div class="block" style="border-color:${p.hasOutput?'var(--green)':'var(--amber)'};">${p.outputVisual ? p.outputVisual.label + '\n' + p.outputVisual.caption : p.outputContent}</div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <button class="t-btn" onclick="navigator.clipboard?.writeText(D.prompts.find(x=>x.id===${p.id}).promptText);log('Copied prompt #${p.id} to clipboard.')">COPY</button>
+          <button class="t-btn" onclick="log('Bookmarked prompt #${p.id}.')">BOOKMARK</button>
+          ${!p.hasOutput?`<button class="t-btn amber" onclick="log('Proxy execution queued for #${p.id}.')">⚡ PROXY_EXEC</button>`:''}
+          <button class="t-btn" onclick="log('Reported prompt #${p.id} to admin queue.')">REPORT</button>
+        </div>`;
+    }
+
+    document.getElementById('cli').addEventListener('keydown', e => { if (e.key === 'Enter') runCmd(e.target.value); });
+    render();
+  </script>
+</body>
+</html>

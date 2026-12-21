@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>23. OTT Streaming Cinema Hub — AI-Pick</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css" />
+<style>
+  :root {
+    --bg: #141414;
+    --card: #1f1f1f;
+    --red: #e50914;
+    --ink: #ffffff;
+    --muted: #a3a3a3;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Pretendard', sans-serif; background: var(--bg); color: var(--ink); padding-bottom: 70px; }
+
+  header {
+    position: sticky; top: 0; z-index: 50;
+    background: linear-gradient(180deg, rgba(0,0,0,0.92), rgba(20,20,20,0.75));
+    backdrop-filter: blur(10px);
+    padding: 14px 36px; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .logo { font-size: 26px; font-weight: 900; color: var(--red); letter-spacing: 0.04em; }
+  nav { display: flex; gap: 20px; flex-wrap: wrap; }
+  nav button { background: none; border: none; color: #e5e5e5; font-size: 13.5px; font-weight: 600; cursor: pointer; }
+  nav button:hover, nav button.active { color: #fff; font-weight: 800; }
+
+  /* Billboard Hero */
+  .billboard {
+    min-height: 360px; padding: 54px 36px 40px;
+    background:
+      linear-gradient(90deg, #141414 15%, rgba(20,20,20,0.68) 55%, rgba(20,20,20,0.25) 100%),
+      linear-gradient(135deg, #0f172a 0%, #312e81 48%, #e50914 100%);
+    display: flex; flex-direction: column; justify-content: flex-end; gap: 14px;
+    border-bottom: 1px solid #262626;
+  }
+  .n-badge { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 800; letter-spacing: 0.14em; color: #fca5a5; }
+  .billboard h1 { font-size: 40px; font-weight: 900; max-width: 720px; line-height: 1.22; }
+  .billboard p { color: #d4d4d4; max-width: 600px; font-size: 15px; }
+  .bb-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+  .ott-btn {
+    border: none; border-radius: 6px; padding: 11px 22px; font-size: 14px; font-weight: 800;
+    cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  }
+  .ott-btn.play { background: #fff; color: #000; }
+  .ott-btn.info { background: rgba(109,109,110,0.7); color: #fff; }
+  .ott-btn.red { background: var(--red); color: #fff; }
+
+  /* Horizontal Reels */
+  .reel-section { padding: 26px 36px 4px; }
+  .reel-section h2 { font-size: 19px; font-weight: 800; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+  .reel { display: flex; gap: 14px; overflow-x: auto; padding-bottom: 14px; }
+  .tile {
+    min-width: 280px; max-width: 280px; background: var(--card); border-radius: 10px; overflow: hidden;
+    cursor: pointer; transition: transform .2s, box-shadow .2s; flex-shrink: 0; border: 1px solid #2a2a2a;
+  }
+  .tile:hover { transform: scale(1.04); box-shadow: 0 12px 30px rgba(0,0,0,0.65); z-index: 5; }
+  .tile-poster {
+    height: 140px; padding: 14px; display: flex; flex-direction: column; justify-content: space-between;
+    position: relative;
+  }
+  .rank-big {
+    position: absolute; right: 12px; bottom: -10px; font-size: 64px; font-weight: 900;
+    color: rgba(255,255,255,0.22); line-height: 1;
+  }
+  .tile-body { padding: 14px; }
+  .match { color: #46d369; font-size: 12px; font-weight: 800; margin-bottom: 4px; }
+  .tile-body h3 { font-size: 14.5px; line-height: 1.4; margin-bottom: 6px; }
+  .tile-meta { font-size: 11.5px; color: var(--muted); }
+
+  /* Cinema Detail Modal */
+  .modal-bg {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.78); display: none; place-items: center; z-index: 80; padding: 20px;
+  }
+  .modal-bg.open { display: grid; }
+  .modal {
+    width: 640px; max-width: 100%; max-height: 88vh; overflow-y: auto;
+    background: #181818; border-radius: 14px; border: 1px solid #333; padding: 26px;
+  }
+  .c-box {
+    background: #0d0d0d; border: 1px solid #2e2e2e; border-radius: 8px; padding: 14px;
+    font-family: ui-monospace, monospace; font-size: 12px; color: #e5e5e5; white-space: pre-wrap; margin: 10px 0 16px;
+  }
+  .toast {
+    position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+    background: var(--red); color: #fff; padding: 10px 22px; border-radius: 6px;
+    font-size: 13px; font-weight: 800; opacity: 0; transition: .2s; pointer-events: none; z-index: 100;
+  }
+  .toast.show { opacity: 1; }
+</style>
+</head>
+<body>
+  <header>
+    <div style="display:flex;align-items:center;gap:28px;flex-wrap:wrap;">
+      <div class="logo">AI-PICK</div>
+      <nav>
+        <button class="active" onclick="scrollTo(0,0)">홈</button>
+        <button onclick="document.getElementById('r-top').scrollIntoView({behavior:'smooth'})">오늘의 TOP 랭킹</button>
+        <button onclick="document.getElementById('r-proxy').scrollIntoView({behavior:'smooth'})">대리실행 대기작</button>
+        <button onclick="openSpecial('guide')">초보 가이드</button>
+        <button onclick="openSpecial('admin')">관리자</button>
+      </nav>
+    </div>
+    <button class="ott-btn red" style="padding:8px 16px;font-size:12.5px;" onclick="toast('⚡ 대리 실행 신청이 접수되었습니다!')">⚡ 대리 실행 신청</button>
+  </header>
+
+  <section class="billboard">
+    <div class="n-badge">STYLE 23 · OTT STREAMING CINEMA HUB · ★ 4.95</div>
+    <h1>스튜디오 매크로 제품 사진 —<br/>미니멀 유리 코스메틱 조명 세팅</h1>
+    <p>박서연 크리에이터의 검증된 Midjourney v6.1 프롬프트와 4:5 업스케일 실제 결과물을 지금 바로 확인하고 내 보관함에 Pick 하세요.</p>
+    <div class="bb-actions">
+      <button class="ott-btn play" onclick="openDetail(102)">▶ 프롬프트 & 결과물 보기</button>
+      <button class="ott-btn info" onclick="toast('내가 찜한 콘텐츠(보관함)에 추가되었습니다!')">+ 내가 찜한 콘텐츠</button>
+    </div>
+  </section>
+
+  <main id="reels"></main>
+
+  <div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+    <div class="modal" id="modalBody"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+
+  <script src="./data.js"></script>
+  <script>
+    const D = window.AI_PICK_DATA;
+    const grads = [
+      'linear-gradient(135deg,#1e3a8a,#3b82f6)',
+      'linear-gradient(135deg,#065f46,#10b981)',
+      'linear-gradient(135deg,#4c1d95,#ec4899)',
+      'linear-gradient(135deg,#7c2d12,#f97316)'
+    ];
+    function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); setTimeout(() => t.classList.remove('show'), 2100); }
+
+    function tileHtml(p, idx, showRank) {
+      const bg = p.outputVisual ? p.outputVisual.gradient : grads[idx % grads.length];
+      return `
+        <article class="tile" onclick="openDetail(${p.id})">
+          <div class="tile-poster" style="background:${bg};color:${p.outputType==='image'?'#111':'#fff'};">
+            <span style="font-size:10.5px;font-weight:800;background:rgba(0,0,0,0.45);color:#fff;padding:3px 8px;border-radius:4px;align-self:flex-start;">${p.category} · ${p.model}</span>
+            ${showRank ? `<div class="rank-big">${idx+1}</div>` : ''}
+            <strong style="font-size:12px;background:rgba(0,0,0,0.45);color:#fff;padding:4px 8px;border-radius:4px;">${p.hasOutput?'✓ 실행 결과물 수록':'⚡ 대리실행 신청 가능'}</strong>
+          </div>
+          <div class="tile-body">
+            <div class="match">별점 ★ ${p.rating} · 보관 ${p.bookmarks}</div>
+            <h3>${p.title}</h3>
+            <div class="tile-meta">${p.author} · ${p.authorBadge}</div>
+          </div>
+        </article>`;
+    }
+
+    function renderReels() {
+      const top = [...D.prompts].sort((a,b)=>b.rating-a.rating);
+      const pending = D.prompts.filter(p=>!p.hasOutput);
+      const verified = D.prompts.filter(p=>p.hasOutput);
+      document.getElementById('reels').innerHTML = `
+        <section class="reel-section" id="r-top">
+          <h2>🔥 오늘 AI-Pick TOP 랭킹</h2>
+          <div class="reel">${top.map((p,i)=>tileHtml(p,i,true)).join('')}</div>
+        </section>
+        <section class="reel-section">
+          <h2>✨ 실행 결과물이 검증된 프롬프트</h2>
+          <div class="reel">${verified.map((p,i)=>tileHtml(p,i+1,false)).join('')}</div>
+        </section>
+        <section class="reel-section" id="r-proxy">
+          <h2>⚡ 대리 실행 신청 가능 & 최신 등록작</h2>
+          <div class="reel">${pending.concat(D.prompts.slice(0,4)).map((p,i)=>tileHtml(p,i+2,false)).join('')}</div>
+        </section>`;
+    }
+
+    function openDetail(id) {
+      const p = D.prompts.find(x => x.id === id);
+      document.getElementById('modalBody').innerHTML = `
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+          <span style="color:#46d369;font-weight:800;font-size:13px;">★ ${p.rating} (${p.ratingCount}명) · ${p.category} · ${p.model}</span>
+          <button class="ott-btn info" style="padding:6px 12px;font-size:12px;" onclick="closeModal()">닫기 ✕</button>
+        </div>
+        <h2 style="font-size:22px;margin-bottom:8px;">${p.title}</h2>
+        <div style="font-size:13px;color:var(--muted);margin-bottom:14px;">크리에이터: ${p.author} (${p.authorBadge}) · 팔로워 ${p.authorFollowers}</div>
+        <strong style="font-size:12px;">PROMPT 원문</strong>
+        <div class="c-box">${p.promptText}</div>
+        <strong style="font-size:12px;">실행 결과물 · ${p.outputTitle}</strong>
+        <div class="c-box" style="border-color:#46d369;">${p.outputVisual ? p.outputVisual.label + '\n' + p.outputVisual.caption : p.outputContent}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button class="ott-btn play" onclick="navigator.clipboard?.writeText(D.prompts.find(x=>x.id===${p.id}).promptText);toast('프롬프트 복사 완료!')">📋 프롬프트 복사</button>
+          <button class="ott-btn info" onclick="toast('보관함에 찜했습니다!')">+ 찜하기</button>
+          ${!p.hasOutput?`<button class="ott-btn red" onclick="toast('관리자 대리 실행 요청 접수!')">⚡ 대리실행 신청</button>`:''}
+        </div>`;
+      document.getElementById('modalBg').classList.add('open');
+    }
+
+    function openSpecial(type) {
+      const b = document.getElementById('modalBody');
+      if (type === 'guide') {
+        b.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:14px;"><h2>📘 초보자 프롬프트 가이드</h2><button class="ott-btn info" style="padding:6px 12px;" onclick="closeModal()">닫기 ✕</button></div>` +
+          D.guides.map(g => `<div class="c-box"><strong style="color:#46d369;">[${g.step}] ${g.title}</strong>\n${g.desc}\n예시: ${g.example}</div>`).join('');
+      } else {
+        b.innerHTML = `<div style="display:flex;justify-content:space-between;margin-bottom:14px;"><h2>🛡️ 관리자 Back-Office</h2><button class="ott-btn info" style="padding:6px 12px;" onclick="closeModal()">닫기 ✕</button></div>` +
+          D.admin.proxyRequests.map(r => `<div class="c-box" style="display:flex;justify-content:space-between;align-items:center;"><span>${r.id} · ${r.promptTitle} (${r.requester})</span><button class="ott-btn red" style="padding:5px 10px;font-size:11.5px;" onclick="toast('${r.id} 결과물 회신 완료')">회신</button></div>`).join('') +
+          D.admin.reports.map(r => `<div class="c-box" style="display:flex;justify-content:space-between;align-items:center;"><span>🚨 ${r.targetTitle} [${r.reason}]</span><button class="ott-btn info" style="padding:5px 10px;font-size:11.5px;" onclick="toast('${r.id} 블라인드')">블라인드</button></div>`).join('');
+      }
+      document.getElementById('modalBg').classList.add('open');
+    }
+    function closeModal() { document.getElementById('modalBg').classList.remove('open'); }
+    renderReels();
+  </script>
+</body>
+</html>
