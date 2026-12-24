@@ -10,7 +10,6 @@ interface PromptDetailPaneProps {
   onReport: (post: PromptPost) => void;
   onCopy: () => void;
   onRate: (id: string, score: number) => void;
-  onRequestExecution: (post: PromptPost) => void;
 }
 
 const PromptDetailPane: React.FC<PromptDetailPaneProps> = ({
@@ -22,7 +21,6 @@ const PromptDetailPane: React.FC<PromptDetailPaneProps> = ({
   onReport,
   onCopy,
   onRate,
-  onRequestExecution,
 }) => {
   return (
     <>
@@ -78,20 +76,18 @@ const PromptDetailPane: React.FC<PromptDetailPaneProps> = ({
         <div className="pane-col">
           <div className="pane-head">
             <span>Output Preview (실행 결과물)</span>
-            <span className="mono">{post.output ? 'Verified' : 'Pending'}</span>
+            <span className="mono">
+              {post.output ? 'Verified' : post.execRequested ? '요청중' : ''}
+            </span>
           </div>
           {post.output ? (
             <pre className="code-view mono">{post.output}</pre>
-          ) : (
+          ) : post.execRequested ? (
             <div className="code-view">
-              <p style={{ marginBottom: 12, color: 'var(--muted)' }}>
-                아직 등록된 실행 결과물이 없습니다.
-              </p>
-              <button className="gh-btn green" onClick={() => onRequestExecution(post)}>
-                관리자 대리 실행 신청하기
-              </button>
+              <span className="tag-pill">요청중</span>
+              <span>관리자 대리 실행 요청중입니다.</span>
             </div>
-          )}
+          ) : null}
         </div>
       </div>
     </>

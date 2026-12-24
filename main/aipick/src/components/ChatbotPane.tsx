@@ -57,7 +57,7 @@ const ChatbotPane: React.FC = () => {
               maxWidth: '78%',
               padding: '10px 12px',
               borderRadius: 8,
-              background: m.sender === 'user' ? 'rgba(88, 166, 255, 0.18)' : '#161b22',
+              background: m.sender === 'user' ? 'rgba(88, 166, 255, 0.18)' : 'var(--code-bg)',
               border: '1px solid var(--border)',
             }}
           >
@@ -78,7 +78,7 @@ const ChatbotPane: React.FC = () => {
           style={{
             flex: 1,
             padding: '9px 12px',
-            background: '#161b22',
+            background: 'var(--code-bg)',
             border: '1px solid var(--border)',
             borderRadius: 6,
             color: 'var(--text)',

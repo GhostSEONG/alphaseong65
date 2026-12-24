@@ -75,7 +75,7 @@ const MyPagePane: React.FC<MyPagePaneProps> = ({
                 style={{
                   width: '100%',
                   padding: '8px 10px',
-                  background: '#161b22',
+                  background: 'var(--code-bg)',
                   border: '1px solid var(--border)',
                   borderRadius: 6,
                   color: 'var(--text)',
@@ -94,7 +94,7 @@ const MyPagePane: React.FC<MyPagePaneProps> = ({
                 style={{
                   width: '100%',
                   padding: '8px 10px',
-                  background: '#161b22',
+                  background: 'var(--code-bg)',
                   border: '1px solid var(--border)',
                   borderRadius: 6,
                   color: 'var(--text)',
@@ -114,7 +114,7 @@ const MyPagePane: React.FC<MyPagePaneProps> = ({
                 style={{
                   width: '100%',
                   padding: '8px 10px',
-                  background: '#161b22',
+                  background: 'var(--code-bg)',
                   border: '1px solid var(--border)',
                   borderRadius: 6,
                   color: 'var(--text)',

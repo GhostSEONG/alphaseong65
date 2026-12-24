@@ -32,6 +32,7 @@ export interface PromptPost {
   views: number;
   prompt: string;
   output: string | null;
+  execRequested?: boolean;
   blinded?: boolean;
 }
 

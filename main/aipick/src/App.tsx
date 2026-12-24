@@ -10,6 +10,7 @@ import PromptListPane from './components/PromptListPane';
 import PromptWritePane from './components/PromptWritePane';
 import TitleBar from './components/TitleBar';
 import {
+  GUIDE_SECTIONS,
   INITIAL_EXEC_REQUESTS,
   INITIAL_MEMBERS,
   INITIAL_NOTICES,
@@ -45,6 +46,8 @@ function App() {
   const [following, setFollowing] = useState<string[]>(['최개발']);
 
   const [notices, setNotices] = useState<NoticeItem[]>(INITIAL_NOTICES);
+  const [selectedGuideId, setSelectedGuideId] = useState<string>(GUIDE_SECTIONS[0].id);
+  const [selectedNoticeId, setSelectedNoticeId] = useState<string>(INITIAL_NOTICES[0].id);
   const [members, setMembers] = useState<MemberItem[]>(INITIAL_MEMBERS);
   const [reports, setReports] = useState<ReportItem[]>(INITIAL_REPORTS);
   const [execRequests, setExecRequests] = useState<ExecRequestItem[]>(INITIAL_EXEC_REQUESTS);
@@ -64,8 +67,8 @@ function App() {
     if (activeMenu === 'ranking') {
       list = [...list].sort((a, b) => b.rating * b.views - a.rating * a.views);
     }
-    if (activeMenu === 'mypage') {
-      list = list.filter((p) => p.author === loggedInUser || favorites.includes(p.id));
+    if (activeMenu === 'mypage-posts') {
+      list = list.filter((p) => p.author === loggedInUser);
     }
     if (q) {
       list = list.filter(
@@ -87,7 +90,8 @@ function App() {
     activeMenu === 'board-image' ||
     activeMenu === 'board-media' ||
     activeMenu === 'board-code' ||
-    activeMenu === 'ranking';
+    activeMenu === 'ranking' ||
+    activeMenu === 'mypage-posts';
 
   const handleCopyPrompt = async () => {
     try {
@@ -128,20 +132,6 @@ function App() {
       })
     );
     showToast(`${score}점 별점이 반영되었습니다.`);
-  };
-
-  const handleRequestExecution = (post: PromptPost) => {
-    setExecRequests((prev) => [
-      {
-        id: `e-${Date.now()}`,
-        postId: post.id,
-        postTitle: post.title,
-        requester: loggedInUser || '게스트',
-        status: '대기',
-      },
-      ...prev,
-    ]);
-    showToast('관리자에게 프롬프트 대리 실행을 신청했습니다.');
   };
 
   const handleReportPost = (post: PromptPost) => {
@@ -232,7 +222,9 @@ function App() {
       )
     );
     setPosts((prev) =>
-      prev.map((p) => (p.id === req.postId ? { ...p, output: sampleResult } : p))
+      prev.map((p) =>
+        p.id === req.postId ? { ...p, output: sampleResult, execRequested: false } : p
+      )
     );
     showToast('대리 실행 결과물이 등록·회신되었습니다.');
   };
@@ -286,6 +278,12 @@ function App() {
           selectedPostId={selectedPost?.id}
           onSelectPost={setSelectedPostId}
           onCreatePost={handleCreateQuickPost}
+          guides={GUIDE_SECTIONS}
+          selectedGuideId={selectedGuideId}
+          onSelectGuide={setSelectedGuideId}
+          notices={notices}
+          selectedNoticeId={selectedNoticeId}
+          onSelectNotice={setSelectedNoticeId}
         />
 
         <main className="editor-pane">
@@ -299,23 +297,28 @@ function App() {
               onReport={handleReportPost}
               onCopy={handleCopyPrompt}
               onRate={handleRatePost}
-              onRequestExecution={handleRequestExecution}
             />
           )}
 
-          {(activeMenu === 'guide' || activeMenu === 'notice') && (
-            <GuideAndNoticePane mode={activeMenu} notices={notices} />
+          {activeMenu === 'guide' && (
+            <GuideAndNoticePane
+              mode="guide"
+              guide={GUIDE_SECTIONS.find((g) => g.id === selectedGuideId) || GUIDE_SECTIONS[0]}
+            />
           )}
 
-          {activeMenu.startsWith('mypage') && (
+          {activeMenu === 'notice' && (
+            <GuideAndNoticePane
+              mode="notice"
+              notice={notices.find((n) => n.id === selectedNoticeId) || notices[0]}
+            />
+          )}
+
+          {(activeMenu === 'mypage' ||
+            activeMenu === 'mypage-profile' ||
+            activeMenu === 'mypage-archive') && (
             <MyPagePane
-              activeSection={
-                activeMenu === 'mypage-posts'
-                  ? 'my-posts'
-                  : activeMenu === 'mypage-archive'
-                  ? 'archive'
-                  : 'profile'
-              }
+              activeSection={activeMenu === 'mypage-archive' ? 'archive' : 'profile'}
               loggedInUser={loggedInUser}
               posts={posts}
               favorites={favorites}

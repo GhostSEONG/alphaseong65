@@ -44,6 +44,7 @@ export const INITIAL_POSTS: PromptPost[] = [
     prompt:
       '주제: AI-Pick 서비스 소개\n30초 분량의 숏폼 영상용 5컷 내레이션과 화면 자막을 시간대별로 작성해 주세요.',
     output: null, // 결과물 미등록 -> 실행 신청 테스트 가능!
+    execRequested: true,
   },
   {
     id: 'p4',
@@ -104,18 +105,28 @@ export const INITIAL_EXEC_REQUESTS: ExecRequestItem[] = [
   },
 ];
 
-export const GUIDE_SECTIONS = [
+export interface GuideItem {
+  id: string;
+  title: string;
+  desc: string;
+  example: string;
+}
+
+export const GUIDE_SECTIONS: GuideItem[] = [
   {
+    id: 'g1',
     title: '1. 역할(Role) 지정하기',
     desc: 'AI에게 구체적인 전문가 페르소나를 부여하면 답변의 깊이와 어조가 일관됩니다.',
     example: '예: "당신은 10년 차 IT 서비스 기획자입니다."',
   },
   {
+    id: 'g2',
     title: '2. 출력 형식(Format) 명시하기',
     desc: '표, JSON, 마크다운 목록 등 원하는 결과물 구조를 명확히 적어주세요.',
     example: '예: "[목적 / 핵심 기능 / 기대 효과] 3단 표로 정리해 주세요."',
   },
   {
+    id: 'g3',
     title: '3. 제약 조건(Constraints) 추가하기',
     desc: '글자 수 제한, 제외할 표현, 톤앤매너를 지정해 품질을 높입니다.',
     example: '예: "불필요한 수식어는 제거하고 각 항목 3줄 이내로 작성하세요."',

@@ -22,6 +22,7 @@ const PromptWritePane: React.FC<PromptWritePaneProps> = ({
   const [title, setTitle] = useState('');
   const [prompt, setPrompt] = useState('');
   const [output, setOutput] = useState('');
+  const [requestAdminExec, setRequestAdminExec] = useState(false);
   const [mediaFile, setMediaFile] = useState<File | null>(null);
   const [mediaPreview, setMediaPreview] = useState('');
 
@@ -41,6 +42,14 @@ const PromptWritePane: React.FC<PromptWritePaneProps> = ({
     setMediaFile(null);
   };
 
+  const handleToggleAdminExec = (checked: boolean) => {
+    setRequestAdminExec(checked);
+    if (checked) {
+      setOutput('');
+      setMediaFile(null);
+    }
+  };
+
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null;
     setMediaFile(file);
@@ -51,24 +60,21 @@ const PromptWritePane: React.FC<PromptWritePaneProps> = ({
     }
   };
 
-  const handleAdminRequest = () => {
-    if (!title.trim() || !prompt.trim()) {
-      alert('제목과 프롬프트 내용을 먼저 입력해 주세요.');
-      return;
-    }
-    onSubmitAndRequestExec({
-      category,
-      title: title.trim(),
-      author,
-      prompt: prompt.trim(),
-      output: null,
-    });
-  };
-
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!title.trim() || !prompt.trim()) {
       alert('제목과 프롬프트 내용을 입력해 주세요.');
+      return;
+    }
+    if (requestAdminExec) {
+      onSubmitAndRequestExec({
+        category,
+        title: title.trim(),
+        author,
+        prompt: prompt.trim(),
+        output: null,
+        execRequested: true,
+      });
       return;
     }
     onSubmitPost({
@@ -77,6 +83,7 @@ const PromptWritePane: React.FC<PromptWritePaneProps> = ({
       author,
       prompt: prompt.trim(),
       output: output.trim() ? output.trim() : null,
+      execRequested: false,
     });
   };
 
@@ -118,7 +125,7 @@ const PromptWritePane: React.FC<PromptWritePaneProps> = ({
               style={{
                 width: '100%',
                 padding: '8px 10px',
-                background: '#161b22',
+                background: 'var(--code-bg)',
                 border: '1px solid var(--border)',
                 borderRadius: 6,
                 color: 'var(--text)',
@@ -144,7 +151,7 @@ const PromptWritePane: React.FC<PromptWritePaneProps> = ({
               style={{
                 width: '100%',
                 padding: '8px 10px',
-                background: '#161b22',
+                background: 'var(--code-bg)',
                 border: '1px solid var(--border)',
                 borderRadius: 6,
                 color: 'var(--text)',
@@ -166,7 +173,7 @@ const PromptWritePane: React.FC<PromptWritePaneProps> = ({
                 flex: 1,
                 width: '100%',
                 padding: '10px',
-                background: '#010409',
+                background: 'var(--code-bg)',
                 border: '1px solid var(--border)',
                 borderRadius: 6,
                 color: 'var(--text)',
@@ -180,11 +187,27 @@ const PromptWritePane: React.FC<PromptWritePaneProps> = ({
         <div className="pane-col" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           <div className="pane-head">
             <span>2. {category} 결과물 등록 (선택)</span>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span className="mono">{output.trim() ? '등록 준비됨' : '미등록'}</span>
-              <button type="button" className="gh-btn" onClick={handleAdminRequest}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+              <span className="mono">
+                {requestAdminExec ? '요청중' : output.trim() ? '등록 준비됨' : '미등록'}
+              </span>
+              <label
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  cursor: 'pointer',
+                  fontSize: 12,
+                  color: 'var(--text)',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  checked={requestAdminExec}
+                  onChange={(e) => handleToggleAdminExec(e.target.checked)}
+                />
                 관리자에게 신청
-              </button>
+              </label>
             </div>
           </div>
 
@@ -196,18 +219,24 @@ const PromptWritePane: React.FC<PromptWritePaneProps> = ({
               <textarea
                 rows={12}
                 value={output}
+                disabled={requestAdminExec}
                 onChange={(e) => setOutput(e.target.value)}
-                placeholder="실행된 텍스트 결과물을 입력하세요."
+                placeholder={
+                  requestAdminExec
+                    ? '관리자에게 대리 실행 신청 시 결과물 입력이 비활성화됩니다.'
+                    : '실행된 텍스트 결과물을 입력하세요.'
+                }
                 className="mono"
                 style={{
                   flex: 1,
                   width: '100%',
                   padding: '10px',
-                  background: '#010409',
+                  background: 'var(--code-bg)',
                   border: '1px solid var(--border)',
                   borderRadius: 6,
                   color: 'var(--text)',
                   resize: 'vertical',
+                  opacity: requestAdminExec ? 0.5 : 1,
                 }}
               />
             </div>
@@ -221,8 +250,9 @@ const PromptWritePane: React.FC<PromptWritePaneProps> = ({
               <input
                 type="file"
                 accept="image/*"
+                disabled={requestAdminExec}
                 onChange={handleFileChange}
-                style={{ fontSize: 12, color: 'var(--text)' }}
+                style={{ fontSize: 12, color: 'var(--text)', opacity: requestAdminExec ? 0.5 : 1 }}
               />
               <div
                 className="code-view"
@@ -232,6 +262,7 @@ const PromptWritePane: React.FC<PromptWritePaneProps> = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                   minHeight: 220,
+                  opacity: requestAdminExec ? 0.5 : 1,
                 }}
               >
                 {mediaPreview ? (
@@ -241,7 +272,11 @@ const PromptWritePane: React.FC<PromptWritePaneProps> = ({
                     style={{ maxWidth: '100%', maxHeight: 260, borderRadius: 6 }}
                   />
                 ) : (
-                  <span style={{ color: 'var(--muted)' }}>선택된 이미지가 없습니다.</span>
+                  <span style={{ color: 'var(--muted)' }}>
+                    {requestAdminExec
+                      ? '관리자 신청으로 비활성화됨'
+                      : '선택된 이미지가 없습니다.'}
+                  </span>
                 )}
               </div>
             </div>
@@ -255,8 +290,9 @@ const PromptWritePane: React.FC<PromptWritePaneProps> = ({
               <input
                 type="file"
                 accept="video/*,audio/*"
+                disabled={requestAdminExec}
                 onChange={handleFileChange}
-                style={{ fontSize: 12, color: 'var(--text)' }}
+                style={{ fontSize: 12, color: 'var(--text)', opacity: requestAdminExec ? 0.5 : 1 }}
               />
               <div
                 className="code-view"
@@ -266,6 +302,7 @@ const PromptWritePane: React.FC<PromptWritePaneProps> = ({
                   alignItems: 'center',
                   justifyContent: 'center',
                   minHeight: 220,
+                  opacity: requestAdminExec ? 0.5 : 1,
                 }}
               >
                 {mediaPreview && mediaFile ? (
@@ -275,7 +312,11 @@ const PromptWritePane: React.FC<PromptWritePaneProps> = ({
                     <video controls src={mediaPreview} style={{ maxWidth: '100%', maxHeight: 260 }} />
                   )
                 ) : (
-                  <span style={{ color: 'var(--muted)' }}>선택된 영상/오디오 파일이 없습니다.</span>
+                  <span style={{ color: 'var(--muted)' }}>
+                    {requestAdminExec
+                      ? '관리자 신청으로 비활성화됨'
+                      : '선택된 영상/오디오 파일이 없습니다.'}
+                  </span>
                 )}
               </div>
             </div>
@@ -289,18 +330,24 @@ const PromptWritePane: React.FC<PromptWritePaneProps> = ({
               <textarea
                 rows={12}
                 value={output}
+                disabled={requestAdminExec}
                 onChange={(e) => setOutput(e.target.value)}
-                placeholder="// 생성된 소스 코드를 입력하세요."
+                placeholder={
+                  requestAdminExec
+                    ? '// 관리자 신청으로 결과물 입력이 비활성화되었습니다.'
+                    : '// 생성된 소스 코드를 입력하세요.'
+                }
                 className="mono"
                 style={{
                   flex: 1,
                   width: '100%',
                   padding: '10px',
-                  background: '#010409',
+                  background: 'var(--code-bg)',
                   border: '1px solid var(--border)',
                   borderRadius: 6,
                   color: 'var(--green)',
                   resize: 'vertical',
+                  opacity: requestAdminExec ? 0.5 : 1,
                 }}
               />
             </div>
